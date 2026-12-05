@@ -71,6 +71,20 @@ nav button.present-link.current { background: #5d429b; border-color: #5d429b; co
 .map-tools { font-size: .79rem; }
 .map-tools button { min-width: 2rem; }
 .map-frame { position: relative; height: clamp(385px, 58vh, 720px); background: #eef1f6; border-block: 1px solid var(--rule); overflow: hidden; }
+.occupancy-comparison { padding: .7rem .85rem; background: #f4f7fb; border-top: 1px solid var(--rule); }
+.occupancy-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; }
+.occupancy-head p, .occupancy-samples { font-size: .78rem; color: var(--muted); }
+.occupancy-switch { display: flex; gap: .2rem; font-size: .8rem; }
+.occupancy-switch button[aria-pressed=true] { color: white; background: var(--navy); border-color: var(--navy); }
+.occupancy-readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .45rem; margin-block: .55rem; }
+.occupancy-readout article { border-left: 3px solid #2466a0; padding: .22rem .48rem; background: #fff; font-size: .78rem; }
+.occupancy-readout article + article { border-color: #a27521; }
+.occupancy-readout article strong { display: block; }
+.occupancy-readout article p { margin-top: .15rem; }
+.public-call-rates { margin-top: .17rem; }
+.public-call-rates > div { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(24px, 1fr) auto; align-items: center; gap: .25rem; }
+.public-call-rates meter { width: 100%; accent-color: #087d74; }
+@media (max-width: 480px) { .occupancy-readout { grid-template-columns: minmax(0, 1fr); } }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 canvas:focus-visible { outline: 2px solid var(--violet); outline-offset: -3px; }
 canvas.busy { cursor: grabbing; }
@@ -761,8 +775,13 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
     <section id="map-view" class="view map-workspace" aria-label="Egress map and map editor">
       <div class="map-panel">
         <div class="map-toolbar"><div><h2>Deployment map</h2><p id="map-mode">Drag a marker to reposition it.</p></div><div class="map-tools"><button id="fit" type="button" title="Fit map">Fit</button><button id="junctions" type="button">Junctions</button><button id="jump-carriers" type="button">Carrier maps</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="map-png" type="button">Save PNG</button></div></div>
-        <div class="map-frame"><canvas id="map-canvas" tabindex="0" aria-label="Illustrative coverage map. In placement mode, press Enter here to place at map center."></canvas></div>
-        <div class="map-legend"><span><i class="key owned"></i>Baseline</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Private footprint</span><span><i class="line gap"></i>Outside footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>FCC sample locations</span><label class="check"><input id="show-rings" type="checkbox" checked> Footprints</label></div>
+        <div id="occupancy-comparison" class="occupancy-comparison">
+          <div class="occupancy-head"><div><h3>Public carrier vs. private LTE</h3><p>Compare packet evidence by stadium occupancy.</p></div><div class="occupancy-switch" role="group" aria-label="Stadium occupancy"><button type="button" data-occupancy="empty">Empty</button><button type="button" data-occupancy="full">Full</button></div></div>
+          <div id="occupancy-readout" class="occupancy-readout" aria-live="polite"></div>
+          <label class="check occupancy-samples"><input id="map-show-carrier-samples" type="checkbox"> Show modeled public carrier samples</label>
+        </div>
+        <div class="map-frame"><canvas id="map-canvas" tabindex="0" aria-label="Illustrative coverage map. Pinch with two fingers to zoom. In placement mode, press Enter here to place at map center."></canvas></div>
+        <div class="map-legend"><span><i class="key owned"></i>Private LTE trailer</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Inside private footprint</span><span><i class="line gap"></i>Outside private footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>Modeled public LTE samples</span><label class="check"><input id="show-rings" type="checkbox" checked> Private footprints</label></div>
         <div class="power-strip"><label class="check"><input id="battery-drill" type="checkbox"> Battery-only drill</label><label class="check" for="drill-at">Start minute <input id="drill-at" type="number" min="0" max="240" step="any" value="0"></label><span id="power-summary"></span><button id="open-power" type="button">Edit tower power</button></div>
         <div class="timeline"><button id="play" type="button">Play</button><label for="elapsed"><span id="timeline-label">Egress minute</span> <strong id="elapsed-text">0 / 45</strong></label><input id="elapsed" type="range" value="0" min="0" step="0.25" max="45"><span id="timeline-status"></span></div>
         <p class="map-caption" id="map-caption"></p>
@@ -2004,9 +2023,34 @@ canvas.addEventListener('keydown', event => {
   placeAt({ x: camera.width / 2, y: camera.height / 2 });
 });
 
+const mapTouches = new Map();
+let pinchStart = null;
+let touchPlacement = null;
+
+function pinchShape() {
+  const [a, b] = mapTouches.values();
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, dist(a, b)) };
+}
+
 canvas.addEventListener('pointerdown', event => {
   if (event.button !== 0) return;
   const coords = canvasPosition(event);
+  if (event.pointerType === 'touch') {
+    mapTouches.set(event.pointerId, coords);
+    canvas.setPointerCapture(event.pointerId);
+    if (mapTouches.size > 1) {
+      if (mapTouches.size === 2) {
+        if (drag?.target) Object.assign(drag.target, drag.origin);
+        drag = null;
+        touchPlacement = null;
+        const shape = pinchShape();
+        pinchStart = { zoom: camera.zoom, distance: shape.distance, anchor: world(shape.x, shape.y) };
+        refresh();
+      }
+      return;
+    }
+    if (placing) { touchPlacement = { id: event.pointerId, coords }; return; }
+  }
   const s = current();
   if (placing) { placeAt(coords); return; }
   const point = world(coords.x, coords.y);
@@ -2024,14 +2068,28 @@ canvas.addEventListener('pointerdown', event => {
     drag = { start: point, coords };
   }
   if (drag.target) drag.origin = { x: drag.target.x, y: drag.target.y };
+  drag.id = event.pointerId;
   canvas.classList.add('busy');
   canvas.setPointerCapture(event.pointerId);
   refresh();
 });
 
 canvas.addEventListener('pointermove', event => {
-  if (!drag) return;
   const coords = canvasPosition(event);
+  if (mapTouches.has(event.pointerId)) {
+    mapTouches.set(event.pointerId, coords);
+    if (mapTouches.size > 1 && pinchStart) {
+      const shape = pinchShape();
+      camera.zoom = limit(pinchStart.zoom * shape.distance / pinchStart.distance, .15, 28);
+      const at = world(shape.x, shape.y);
+      camera.x += pinchStart.anchor.x - at.x;
+      camera.y += pinchStart.anchor.y - at.y;
+      draw();
+      return;
+    }
+    if (touchPlacement && dist(coords, touchPlacement.coords) > 9) touchPlacement = null;
+  }
+  if (!drag || drag.id !== event.pointerId) return;
   if (drag.target) {
     const p = world(coords.x, coords.y);
     drag.target.x = Math.round(drag.origin.x + p.x - drag.start.x);
@@ -2045,8 +2103,23 @@ canvas.addEventListener('pointermove', event => {
   }
 });
 
-function finishDrag() {
-  if (!drag) return;
+function finishDrag(event) {
+  const wasTouch = mapTouches.delete(event.pointerId);
+  if (wasTouch && pinchStart) {
+    if (mapTouches.size >= 2) {
+      const shape = pinchShape();
+      pinchStart = { zoom: camera.zoom, distance: shape.distance, anchor: world(shape.x, shape.y) };
+    } else if (!mapTouches.size) {
+      pinchStart = null;
+      canvas.classList.remove('busy');
+    }
+    return;
+  }
+  if (touchPlacement?.id === event.pointerId) {
+    touchPlacement = null;
+    if (event.type === 'pointerup' && placing) placeAt(canvasPosition(event));
+  }
+  if (!drag || drag.id !== event.pointerId) return;
   const edited = Boolean(drag.target);
   drag = null;
   canvas.classList.remove('busy');
@@ -2055,6 +2128,7 @@ function finishDrag() {
 
 canvas.addEventListener('pointerup', finishDrag);
 canvas.addEventListener('pointercancel', finishDrag);
+canvas.addEventListener('lostpointercapture', finishDrag);
 canvas.addEventListener('wheel', event => {
   if (!event.ctrlKey && !event.altKey) return;
   event.preventDefault();
@@ -3124,6 +3198,17 @@ const bundledCarrierLayers = (bundledCarrierData.layers ?? []).map((item, i) => 
 }));
 let activeCarrierId = '';
 let carrierSamplesVisible = false;
+let stadiumOccupancy = 'full';
+
+function showOccupancyComparison() {
+  for (const button of byId('occupancy-comparison').querySelectorAll('[data-occupancy]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.occupancy === stadiumOccupancy));
+  }
+  const full = stadiumOccupancy === 'full';
+  const success = [['Lots / within 1 km', 92], ['Roads 1–4 km', 81], ['Stadium bowl', 70]];
+  byId('occupancy-readout').innerHTML = `<article><strong>Private LTE · received signal</strong><p>${full ? 'Lower seats −117 dBm and tunnels / first aid −121 dBm are below the packet’s ~−110 dBm reliability guide. Full-stadium road signal is unreported.' : 'Lower seats −101 dBm · tunnels / first aid −112 dBm. Roads 1–4 km away measured −125 to −108 dBm across the survey.'}</p></article>
+    <article><strong>Public carrier · priority voice</strong>${full ? `<div class="public-call-rates" aria-label="Measured full-game call success">${success.map(([name, rate]) => `<div><span>${name}</span><meter min="0" max="100" value="${rate}" aria-label="${name} call success"></meter><b>${rate}%</b></div>`).join('')}</div>` : '<p>Empty-stadium public call results are unreported. FCC locations show modeled LTE service under filing assumptions.</p>'}</article>`;
+}
 
 function validCarrierLayers(value) {
   if (value === undefined) return true;
@@ -3151,6 +3236,7 @@ function updateCarrierLegend() {
   if (label.textContent !== name) label.textContent = name;
   item.hidden = !layer;
   byId('map-carrier-samples').hidden = !carrierSamplesVisible;
+  byId('map-show-carrier-samples').checked = carrierSamplesVisible;
 }
 
 function paintPublicCarrierLayer(ctx, project) {
@@ -3680,6 +3766,18 @@ showEvidence();
 showCoverageContext();
 showRoadDistanceContext();
 showCarrierContext();
+showOccupancyComparison();
+byId('occupancy-comparison').addEventListener('click', event => {
+  const mode = event.target.closest('[data-occupancy]')?.dataset.occupancy;
+  if (!mode) return;
+  stadiumOccupancy = mode;
+  showOccupancyComparison();
+});
+byId('map-show-carrier-samples').addEventListener('change', event => {
+  carrierSamplesVisible = event.target.checked;
+  showCarrierContext();
+  draw();
+});
 byId('carrier-context').addEventListener('change', selectPublicCarrier);
 byId('carrier-context').addEventListener('submit', importCarrierLayer);
 byId('carrier-context').addEventListener('click', carrierContextAction);
