@@ -134,6 +134,13 @@ summary span { color: var(--muted); font-weight: 490; font-size: .8rem; margin-l
 .details-body { padding: 0 .83rem .77rem; }
 .pair, .triplet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem; }
 .triplet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sector-editor { min-inline-size: 0; margin: .35rem 0; padding: .65rem; border: 1px solid #bccce0; border-radius: .65rem; background: #f4f8fe; }
+.sector-editor legend { padding: 0 .3rem; color: #24456b; font-weight: 750; }
+.sector-editor .fine { margin: .15rem 0; }
+.sector-row { display: grid; gap: .35rem; padding: .5rem 0; border-bottom: 1px solid #d4dfed; }
+.sector-row strong { color: #24456b; }
+.sector-row small { color: #75460a; }
+.sector-row + .fine { margin-top: .5rem; }
 .add-row { margin-top: .55rem; }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .45rem .55rem; margin-block: .55rem; }
 .field { display: grid; gap: .2rem; color: var(--muted); font-size: .76rem; align-content: start; }
@@ -794,7 +801,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
     <div id="metrics" class="metrics" aria-label="Scenario metrics"></div>
     <section id="map-view" class="view map-workspace" aria-label="Egress map and map editor">
       <div class="map-panel">
-        <div class="map-toolbar"><div><h2>Deployment map</h2><p id="map-mode">Drag a marker to reposition it.</p></div><div class="map-tools"><button id="fit" type="button" title="Fit map">Fit</button><button id="junctions" type="button">Junctions</button><button id="tower-study-open" type="button">Tower ranges</button><button id="jump-carriers" type="button">Carrier maps</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="map-png" type="button">Save PNG</button></div></div>
+        <div class="map-toolbar"><div><h2>Deployment map</h2><p id="map-mode">Drag a marker to reposition it.</p></div><div class="map-tools"><button id="fit" type="button" title="Fit map">Fit</button><button id="junctions" type="button">Junctions</button><button id="focus-sectors" type="button">Antenna sectors</button><button id="tower-study-open" type="button">Tower ranges</button><button id="jump-carriers" type="button">Carrier maps</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="map-png" type="button">Save PNG</button></div></div>
         <div id="occupancy-comparison" class="occupancy-comparison">
           <div class="occupancy-head"><div><h3>Public carrier vs. private LTE</h3><p>Compare packet evidence by stadium occupancy.</p></div><div class="occupancy-switch" role="group" aria-label="Stadium occupancy"><button type="button" data-occupancy="empty">Empty</button><button type="button" data-occupancy="full">Full</button></div></div>
           <div id="occupancy-readout" class="occupancy-readout" aria-live="polite"></div>
@@ -804,7 +811,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
           <details><summary>Private LTE range estimate · <span id="range-estimate"></span></summary><p class="fine">Illustration for raised trailers in the lots. The survey measured −82 dBm empty and −88 dBm full. We apply that 6 dB difference uniformly to a 600 m nominal reference radius. Dashed contours leave the simulator’s baseline coverage totals as the reference. Full-stadium road range is unreported. <a href="https://nvlpubs.nist.gov/nistpubs/ir/2014/NIST.IR.7761r1.pdf#page=57" target="_blank" rel="noopener noreferrer">Path-loss model</a></p><label class="check occupancy-samples">Path-loss exponent <select id="range-exponent"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label></details>
         </div>
         <div class="map-frame"><canvas id="map-canvas" tabindex="0" aria-label="Coverage map. Pinch with two fingers to zoom. In placement mode, press Enter here to place at map center."></canvas><div class="map-overlay-key" aria-label="Coverage overlays"><div id="public-overlay-key"><strong id="public-overlay-name">AT&amp;T · modeled LTE</strong><div class="map-overlay-swatches"><span><i></i>In vehicle</span><span><i></i>Outdoor only</span><span><i></i>Unlisted</span></div></div><div id="range-key"></div></div></div>
-        <div class="map-legend"><span><i class="key owned"></i>Private LTE trailer</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Inside private footprint</span><span><i class="line gap"></i>Outside private footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>Modeled public LTE samples</span><label class="check"><input id="show-rings" type="checkbox" checked> Private footprints</label></div>
+        <div class="map-legend"><span><i class="key owned"></i>Private LTE trailer</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Inside private footprint</span><span><i class="line gap"></i>Outside private footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>Modeled public LTE samples</span><label class="check"><input id="show-rings" type="checkbox" checked> Private footprints and sectors</label></div>
         <div class="power-strip"><label class="check"><input id="battery-drill" type="checkbox"> Battery-only drill</label><label class="check" for="drill-at">Start minute <input id="drill-at" type="number" min="0" max="240" step="any" value="0"></label><span id="power-summary"></span><button id="open-power" type="button">Edit tower power</button></div>
         <div class="timeline"><button id="play" type="button">Play</button><label for="elapsed"><span id="timeline-label">Egress minute</span> <strong id="elapsed-text">0 / 45</strong></label><input id="elapsed" type="range" value="0" min="0" step="0.25" max="45"><span id="timeline-status"></span></div>
         <div id="signal-probe" class="signal-probe">Hover or tap on the map to inspect public LTE signal.</div>
@@ -813,7 +820,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
         <div id="road-distance-context"></div>
       </div>
       <aside class="editor" aria-label="Map controls">
-        <details open><summary>Assets <span id="asset-count"></span></summary><div class="details-body"><div class="pair"><select id="asset-picker" aria-label="Select an asset"></select><button id="duplicate-asset" type="button" title="Duplicate selected asset">Copy</button></div><div id="asset-fields"></div><div class="pair add-row"><select id="asset-kind" aria-label="Asset to place"><option value="outdoor">Outdoor small cell</option><option value="trailer">15 m towable trailer</option><option value="indoor">Indoor small cell</option><option value="custom">Custom coverage node</option><option value="marker">Map marker</option></select><button id="add-asset" type="button">Place</button></div></div></details>
+        <details id="asset-editor" open><summary>Assets <span id="asset-count"></span></summary><div class="details-body"><div class="pair"><select id="asset-picker" aria-label="Select an asset"></select><button id="duplicate-asset" type="button" title="Duplicate selected asset">Copy</button></div><div id="asset-fields"></div><div class="pair add-row"><select id="asset-kind" aria-label="Asset to place"><option value="outdoor">Outdoor small cell</option><option value="trailer">15 m towable trailer</option><option value="indoor">Indoor small cell</option><option value="custom">Custom coverage node</option><option value="marker">Map marker</option></select><button id="add-asset" type="button">Place</button></div></div></details>
         <details id="tower-power-editor"><summary>Tower power</summary><div class="details-body" id="power-fields"></div></details>
         <details open><summary>Routes <span id="route-count"></span></summary><div class="details-body" id="route-fields"></div></details>
         <details><summary>Scenario settings</summary><div class="details-body" id="scenario-fields"></div></details>
@@ -1397,7 +1404,7 @@ function validWorkspace(candidate) {
   const uniqueIds = items => new Set(items.map(item => item.id)).size === items.length;
   return candidate?.version === 1 && validEvidence(candidate.evidence) && validCarrierLayers(candidate.carrierLayers) && Array.isArray(candidate.scenarios) && candidate.scenarios.length > 0 && candidate.scenarios.length <= 80 && candidate.scenarios.every(s =>
     s && text(s.id) && text(s.name) && text(s.note) && within(s.budget, 0, 10000000) && within(s.games, 1, 50) && within(s.vehicles, 0, 10000) && within(s.duration, 1, 240) && within(s.minute ?? 0, 0, s.duration) && within(s.drillAt ?? 0, 0, 240) && (s.drill === undefined || typeof s.drill === 'boolean') && validStorm(s) && validPitch(s.pitch) && within(s.labor ?? 0, 0, 10000) && optionalCount(s.attempts) && optionalCount(s.failed) &&
-    Array.isArray(s.assets) && s.assets.length <= 250 && s.assets.every(a => point(a) && [a.id, a.name, a.kind, a.note, a.product].every(text) && within(a.radius, 0, 12000) && within(a.height, 0, 300) && within(a.sweep, 1, 360) && within(a.bearing, 0, 359) && typeof a.online === 'boolean' && typeof a.lowered === 'boolean' && (a.mimoSectors === undefined || (['baseline', 'trailer'].includes(a.kind) && Number.isInteger(a.mimoSectors) && within(a.mimoSectors, 0, 3))) && (a.studyLoss === undefined || a.studyLoss === '' || within(a.studyLoss, 0, 60)) && (a.stormBackhaul === undefined || typeof a.stormBackhaul === 'boolean') && validPower(a.power)) && uniqueIds(s.assets) &&
+    Array.isArray(s.assets) && s.assets.length <= 250 && s.assets.every(a => point(a) && [a.id, a.name, a.kind, a.note, a.product].every(text) && within(a.radius, 0, 12000) && within(a.height, 0, 300) && within(a.sweep, 1, 360) && within(a.bearing, 0, 359) && typeof a.online === 'boolean' && typeof a.lowered === 'boolean' && (a.mimoSectors === undefined || (['baseline', 'trailer'].includes(a.kind) && Number.isInteger(a.mimoSectors) && within(a.mimoSectors, 0, 3))) && (a.studyLoss === undefined || a.studyLoss === '' || within(a.studyLoss, 0, 60)) && (a.stormBackhaul === undefined || typeof a.stormBackhaul === 'boolean') && validPower(a.power) && validSectors(a)) && uniqueIds(s.assets) &&
     Array.isArray(s.routes) && s.routes.length <= 50 && s.routes.every(r => r && text(r.id) && text(r.name) && typeof r.enabled === 'boolean' && Array.isArray(r.points) && r.points.length <= 100 && r.points.every(point)) && uniqueIds(s.routes) &&
     s.quantities && typeof s.quantities === 'object' && !Array.isArray(s.quantities) && Object.values(s.quantities).every(q => within(q, 0, 100000)) &&
     Array.isArray(s.custom) && s.custom.length <= 100 && s.custom.every(q => q && [q.id, q.name, q.url, q.description].every(text) && [q.upfront, q.monthly, q.perGame].every(cost => cost === null || within(cost, 0, 10000000)) && typeof q.combustion === 'boolean') && uniqueIds(s.custom)
@@ -1452,9 +1459,9 @@ function footprintAt(point, assets) {
   return assets.some(asset => {
     const range = dist(point, asset);
     if (range > asset.effectiveRadius) return false;
-    if (asset.sweep >= 360 || range === 0) return true;
+    if (range === 0) return true;
     const heading = Math.atan2(point.x - asset.x, asset.y - point.y) * 180 / Math.PI;
-    return Math.abs((heading - asset.bearing + 540) % 360 - 180) <= asset.sweep / 2;
+    return assetSectors(asset).some(sector => sector.width >= 360 || Math.abs((heading - sector.bearing + 540) % 360 - 180) <= sector.width / 2 + 1e-8);
   });
 }
 
@@ -1576,7 +1583,7 @@ function showEditor() {
     ${field('Name', 'a-name', asset.name, { full: true })}
     ${field('East offset (m)', 'a-x', asset.x, { type: 'number' })}${field('South offset (m)', 'a-y', asset.y, { type: 'number' })}
     ${asset.kind === 'public-study' ? `${field('Assumed empty-stadium radius (m)', 'a-radius', asset.radius, { type: 'number', min: 0, max: 12000 })}${field('Assumed full-stadium added loss (dB)', 'a-studyLoss', asset.studyLoss ?? '', { type: 'number', min: 0, max: 60, step: 'any' })}<p class="fine field full">Study overlay only. Radius 0 leaves the range unreported. Add a source or assumption in the notes.</p>` : asset.kind !== 'marker' ? `${field('Radius (m)', 'a-radius', asset.radius, { type: 'number', min: 0, max: 12000 })}${field('Mast height (m)', 'a-height', asset.height, { type: 'number', min: 0, max: 300, step: 'any' })}
-    ${field('Bearing (° from north)', 'a-bearing', asset.bearing, { type: 'number', min: 0, max: 359 })}${field('Arc width (°)', 'a-sweep', asset.sweep, { type: 'number', min: 1, max: 360 })}
+    ${isSectorTrailer(asset) ? sectorEditor(asset, asset.lowered || stormMastRestricted(asset, s, elapsed) ? 3 : asset.height) : `${field('Bearing (° from north)', 'a-bearing', asset.bearing, { type: 'number', min: 0, max: 359 })}${field('Arc width (°)', 'a-sweep', asset.sweep, { type: 'number', min: 1, max: 360 })}`}
     ${['baseline', 'trailer'].includes(asset.kind) ? `${field('4×4 MIMO sectors ($6,000 each)', 'a-mimoSectors', asset.mimoSectors ?? 0, { type: 'number', min: 0, max: 3, full: true })}${asset.mimoSectors ? '<p class="fine field full">Compatible devices: about 67.5 / 11.7 Mbps down / up per upgraded sector, using the packet’s loaded baseline. Range stays a separate field-test question.</p>' : ''}` : ''}
     <label class="check field full"><input type="checkbox" id="a-online"${on(asset.online)}> Radio and backhaul ready</label>
     ${s.storm && asset.height > 10 && ['baseline', 'trailer'].includes(asset.kind) ? `<label class="check field full"><input type="checkbox" id="a-stormBackhaul"${on(asset.stormBackhaul)}> Backhaul tested with mast lowered</label>` : ''}
@@ -1856,31 +1863,14 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
   if (showRings) for (const a of s.assets) {
     const radius = activeRadius(a, s, minute);
     if (!powerById.get(a.id)?.available || radius <= 0) continue;
-    const [x, y] = project(a.x, a.y);
-    const bearing = (a.bearing - 90) * Math.PI / 180;
-    const half = a.sweep * Math.PI / 360;
-    const tint = a.kind === 'baseline' ? '28,98,143' : '100,69,173';
-    ctx.beginPath();
-    if (a.sweep < 360) ctx.moveTo(x, y);
-    ctx.arc(x, y, radius * scale, bearing - half, bearing + half);
-    ctx.closePath();
-    ctx.fillStyle = `rgba(${tint},.10)`;
-    ctx.strokeStyle = `rgba(${tint},.48)`;
-    ctx.lineWidth = a.id === selection ? 1.7 : 1;
-    ctx.fill();
-    ctx.stroke();
-    if (showCarrier && stadiumOccupancy === 'full' && ['baseline', 'trailer'].includes(a.kind) && !a.lowered && !stormMastRestricted(a, s, minute)) {
-      ctx.save();
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = '#603898';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (a.sweep < 360) ctx.moveTo(x, y);
-      ctx.arc(x, y, radius * rangeFactor() * scale, bearing - half, bearing + half);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-    }
+    const trailer = isSectorTrailer(a);
+    const lowered = a.lowered || stormMastRestricted(a, s, minute);
+    paintSectorFootprint(ctx, project, scale, a, radius, {
+      full: showCarrier && stadiumOccupancy === 'full' && trailer && !lowered,
+      selected: a.id === selection,
+      mastHeight: lowered ? 3 : a.height,
+      trailer,
+    });
   }
 
   const routes = coverage.routes.filter(r => r.enabled);
@@ -2253,7 +2243,8 @@ document.addEventListener('change', event => {
 
   const [prefix, key] = (input.id || '').split('-');
   if (prefix === 'storm' && s.storm) { changeStormSetting(key, readField(input)); return; }
-  if (prefix === 'a' && key in assetFields && getAsset()) getAsset()[assetFields[key]] = readField(input);
+  if (prefix === 'sector' && isSectorTrailer(getAsset())) editSector(getAsset(), input.id, input);
+  else if (prefix === 'a' && key in assetFields && getAsset()) getAsset()[assetFields[key]] = readField(input);
   else if (prefix === 'power' && Object.hasOwn(towerDefaults(getAsset() ?? {}), key) && getAsset()) {
     getAsset().power = { ...getAsset().power, [key]: readField(input) };
   }
@@ -2302,6 +2293,17 @@ document.addEventListener('click', event => {
   switch (button.id) {
     case 'fit': fit(); return;
     case 'open-team-plan': openTeamPlan(); return;
+    case 'focus-sectors': {
+      const trailer = isSectorTrailer(getAsset()) ? getAsset() : s.assets.find(isSectorTrailer);
+      if (!trailer) return;
+      selectedAsset = trailer.id;
+      rings = byId('show-rings').checked = true;
+      byId('asset-editor').open = true;
+      showEditor();
+      const margin = Math.max(500, trailer.radius * 1.15);
+      frameBounds(trailer.x - margin, trailer.y - margin, trailer.x + margin, trailer.y + margin);
+      return;
+    }
     case 'tower-study-open': byId('tower-study').open = true; showTowerStudy(); byId('tower-study').scrollIntoView({ block: 'nearest' }); return;
     case 'tower-study-place': setMode({ type: 'asset', kind: 'public-study' }); canvas.scrollIntoView({ block: 'nearest' }); return;
     case 'jump-carriers': coverageSection = 'roads'; setTab('coverage'); byId('carrier-context').focus(); return;
@@ -2361,7 +2363,7 @@ document.addEventListener('click', event => {
     case 'duplicate-asset':
       if (!asset || asset.kind === 'baseline' || s.assets.length >= 250) return;
       selectedAsset = uid();
-      s.assets.push({ ...asset, x: asset.x + 100, id: selectedAsset, name: `${asset.name} copy` });
+      s.assets.push({ ...structuredClone(asset), x: asset.x + 100, id: selectedAsset, name: `${asset.name} copy` });
       break;
     case 'remove-asset':
       if (!asset || !window.confirm(`Remove ${asset.name} from this scenario?`)) return;
@@ -3835,15 +3837,17 @@ function paintDeploymentRadioTable() {
   const radioAssets = s.assets.filter(asset => !['marker', 'public-study'].includes(asset.kind));
   const statusFor = new Map(power.rows.map(row => [row.id, row.status]));
   const rows = radioAssets.map(asset => {
-    const trailer = ['baseline', 'trailer'].includes(asset.kind);
+    const trailer = isSectorTrailer(asset);
     const restricted = stormMastRestricted(asset, s, power.minutes);
     const stowed = restricted && !trailer;
     const height = stowed ? 'Stowed' : `${asset.lowered || restricted ? 3 : asset.height} m`;
     const radius = stowed ? '—' : `${activeRadius(asset, s, power.minutes)} m`;
-    return `<tr><th scope="row">${escape(asset.name)}</th><td>${trailer ? '3' : '—'}</td><td>${height}</td><td>${radius}</td><td>${asset.sweep === 360 ? '360° planning ring' : `${asset.bearing}° bearing / ${asset.sweep}° arc`}</td><td>${escape(statusFor.get(asset.id))}</td></tr>`;
+    const pattern = trailer ? assetSectors(asset).map((sector, i) => `S${i + 1} · ${Number(sector.bearing.toFixed(1))}° bearing / ${Number(sector.width.toFixed(1))}° wide / ${sector.tilt}° down`).join('<br>')
+      : asset.sweep === 360 ? '360° planning ring' : `${asset.bearing}° bearing / ${asset.sweep}° arc`;
+    return `<tr><th scope="row">${escape(asset.name)}</th><td>${trailer ? '3' : '—'}</td><td>${height}</td><td>${radius}</td><td>${pattern}</td><td>${escape(statusFor.get(asset.id))}</td></tr>`;
   }).join('');
   byId('coverage-deployment').innerHTML = `<div class="coverage-block-head"><div><h3>Radio assets in this scenario</h3><p>${escape(s.name)} · egress minute ${Number((s.minute ?? 0).toFixed(1))}</p></div><button id="coverage-open-map" type="button">Edit on map</button></div>
-    <p class="fine">Map radii and bearings are adjustable planning settings. The three-sector count is the packet specification for each baseline trailer and the same-design towable trailer. Packet p. 6.</p>
+    <p class="fine">The packet specifies three sectors for each trailer. You can edit bearings, widths, and downtilts on the map. ${sourceRef('sector', 'Aiming assumptions')}</p>
     ${rows ? `<div class="table-scroll"><table><thead><tr><th>Asset</th><th>Sectors</th><th>Mast</th><th>Configured radius</th><th>Pattern</th><th>Power state</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>This scenario has no radio assets.</p>'}`;
 }
 
@@ -3982,6 +3986,7 @@ const sourceEntries = [
   ['survey', 'Measured signal and calls', 'ASEEL packet v3.1 · printed pp. 5–6 · Data A, B and E', 'Data B reports private LTE signal and SINR. Data E reports public-priority voice success under full-game conditions. The packet leaves full-stadium private road signal and empty-stadium public call success unreported.', 'Incident log and signal survey'],
   ['public', 'Public carrier LTE grid and hover values', 'FCC Broadband Data Collection via Esri Living Atlas · December 31, 2025', 'The selected carrier’s shaded cells show modeled in-vehicle or outdoor-only LTE. Hover values are modeled minimum outdoor-stationary RSRP for each cell. These records describe carrier-wide service and leave the serving tower, frequency, occupancy effect and game-day call performance unspecified.', '', [[bundledCarrierData.url, 'Esri dataset'], [bundledCarrierData.signalSpecUrl, 'FCC field definitions'], [publicCarrierSources.map, 'FCC coverage viewer']]],
   ['range', 'Full-stadium range estimate', 'ASEEL packet v3.1 · Data B and E, plus a log-distance model', 'The private trailer overlay applies the measured 6 dB open-lot loss to a 600 m reference radius. The radius is multiplied by 10^(−6/(10n)), with an adjustable path-loss exponent n. The default n = 3 gives about 379 m. This is a lot sensitivity estimate. It supplies no measured road handover or public-carrier range.', 'Incident log and signal survey', [[propagationSource, 'NIST path-loss model']]],
+  ['sector', 'Trailer sector aiming and downtilt', 'ASEEL Data D/E · illustrative team geometry', 'The packet gives three sectors per trailer. Team bearings point at map targets. Downtilt uses an illustrative flat-ground angle from mast height to a 1.5 m receiver, rounded to 0.1° within the 0–20° editor range. Actual beam width, terrain, interference and measured performance require field verification.', 'Baseline infrastructure', [['https://www.ntia.gov/sites/default/files/2025-10/ntia_report_24-01_12-2024-1675mhz-rev3-ntia-spres-fo.pdf#page=48', 'NTIA antenna aiming background']]],
   ['map', 'Roads, crash junctions and distance', 'OpenStreetMap · Penn State Athletics · PennDOT · ASEEL Data A', 'Simplified public road geometry underlies the map. Data A names the crash junctions. Drawn routes and starting asset coordinates are illustrative. The 4 km circle measures straight-line distance from stadium center.', 'M4 · The 45-minute exit', geography.references.map(ref => [ref.url, ref.label])],
   ['venue', 'Stadium Wi-Fi and public DAS', 'ASEEL Data D, printed p. 6 · Penn State announcement, September 17, 2026', 'The packet describes wired-backhaul venue Wi-Fi and the responder profile. Penn State documents an AT&T distributed antenna system at the venue. Its map marker represents the venue, with the system’s antenna locations and range unreported.', 'Staff and site assets', [[publicCarrierSources.das, 'Penn State announcement']]],
   ['power', 'Lightning policy, power and Wi-Fi labor', 'ASEEL packet v3.1 · printed pp. 6–8 · Data D–F and prices', 'The power model uses configured kWh, charge, usable fraction and load. The baseline trailer has 3 kWh at about 1.5 kW. Added packs cost $4,000 for 5 kWh. Model-derived runtime and restoration times depend on scenario inputs.', 'Game 5 lightning and maintenance'],
@@ -4023,6 +4028,109 @@ window.addEventListener('hashchange', () => {
   if (location.hash.startsWith('#source-')) openSource(location.hash.slice(8));
 });
 
+function isSectorTrailer(asset) { return ['baseline', 'trailer'].includes(asset?.kind); }
+
+function assetSectors(asset) {
+  if (!isSectorTrailer(asset)) return [{ bearing: asset.bearing, width: asset.sweep }];
+  if (asset.sectors) return asset.sectors;
+  const width = asset.sweep / 3;
+  return [-1, 0, 1].map(offset => ({ bearing: (asset.bearing + offset * width + 360) % 360, width, tilt: 0, aim: 'Reference pattern' }));
+}
+
+function validSectors(asset) {
+  if (asset.sectors === undefined) return true;
+  return isSectorTrailer(asset) && Array.isArray(asset.sectors) && asset.sectors.length === 3 && asset.sectors.every(sector => sector &&
+    Number.isFinite(sector.bearing) && sector.bearing >= 0 && sector.bearing < 360 &&
+    Number.isFinite(sector.width) && sector.width > 0 && sector.width <= 360 &&
+    Number.isFinite(sector.tilt) && sector.tilt >= 0 && sector.tilt <= 20 &&
+    typeof sector.aim === 'string' && sector.aim.length <= 100);
+}
+
+const teamSectorTargets = {
+  T1: [['Stadium and west lots', 0, 0, 110], ['University Drive junction', -507, 211, 100], ['West access and Park Avenue', -303, -58, 105]],
+  T2: [['Stadium and north shelter approaches', 0, 0, 110], ['Fox Hollow north approach', -390, -736, 100], ['Park Avenue east approach', 669, -933, 100]],
+  T3: [['Fox Hollow crash junction', -14, -295, 110], ['Park Avenue toward Orchard Road', 468, -688, 100], ['North egress approach', -390, -736, 95]],
+  T4: [['Stadium and east lots', 0, 0, 110], ['University Drive south approach', 325, 815, 100], ['Park Avenue east approach', 669, -933, 100]],
+};
+
+function applyTeamSectorAims(s, replace = false) {
+  let changed = false;
+  for (const asset of s.assets) {
+    const targets = asset.kind === 'baseline' && teamSectorTargets[asset.id];
+    if (!targets || (!replace && asset.sectors)) continue;
+    const antennaHeight = Math.max(.1, asset.height - 1.5);
+    asset.sectors = targets.map(([aim, x, y, width]) => {
+      const bearing = (Math.round(Math.atan2(x - asset.x, asset.y - y) * 180 / Math.PI) + 360) % 360;
+      const tilt = Math.atan2(antennaHeight, Math.max(1, dist(asset, {x, y}))) * 180 / Math.PI;
+      return { bearing, width, tilt: Number(limit(tilt, 0, 20).toFixed(1)), aim };
+    });
+    changed = true;
+  }
+  return changed;
+}
+
+function sectorIntercept(tilt, mastHeight) {
+  return tilt > 0 && mastHeight > 1.5 ? (mastHeight - 1.5) / Math.tan(tilt * Math.PI / 180) : null;
+}
+
+function sectorEditor(asset, mastHeight) {
+  const rows = assetSectors(asset).map((sector, i) => {
+    const intercept = sectorIntercept(sector.tilt, mastHeight);
+    return `<div class="sector-row"><strong>S${i + 1} · ${escape(sector.aim)}</strong>
+      <div class="triplet">${field('Bearing (°)', `sector-${i}-bearing`, sector.bearing, { type: 'number', min: 0, max: 359.9999999, step: 'any' })}${field('Width (°)', `sector-${i}-width`, Number(sector.width.toFixed(3)), { type: 'number', min: .001, max: 360, step: 'any' })}${field('Downtilt (°)', `sector-${i}-tilt`, sector.tilt, { type: 'number', min: 0, max: 20, step: 'any' })}</div>
+      <small>${intercept === null ? 'No forward beam intercept at receiver height' : `Beam intercept · ${Math.round(intercept).toLocaleString('en-US')} m`}</small></div>`;
+  }).join('');
+  return `<fieldset class="field full sector-editor"><legend>Trailer sectors</legend><p class="fine">Bearing is clockwise from north. Downtilt is below horizontal.</p>${rows}<p class="fine">Gold dots show where each beam centerline crosses a 1.5 m receiver height on flat ground. The coverage wedges use configured planning radii. ${sourceRef('sector', 'Aiming assumptions')}</p></fieldset>`;
+}
+
+function editSector(asset, id, input) {
+  const [, index, key] = id.split('-');
+  asset.sectors ??= assetSectors(asset);
+  asset.sectors[Number(index)][key] = readField(input);
+}
+
+function paintSectorFootprint(ctx, project, scale, asset, radius, { full, selected, mastHeight, trailer }) {
+  const [x, y] = project(asset.x, asset.y);
+  const tint = asset.kind === 'baseline' ? '28,98,143' : '100,69,173';
+  ctx.save();
+  for (const [index, sector] of assetSectors(asset).entries()) {
+    const bearing = (sector.bearing - 90) * Math.PI / 180;
+    const half = sector.width * Math.PI / 360;
+    const arc = reach => {
+      ctx.beginPath();
+      if (sector.width < 360) ctx.moveTo(x, y);
+      ctx.arc(x, y, reach * scale, bearing - half, bearing + half);
+      ctx.closePath();
+    };
+    arc(radius);
+    ctx.fillStyle = `rgba(${tint},${selected && trailer ? '.18' : '.10'})`;
+    ctx.strokeStyle = `rgba(${tint},.56)`;
+    ctx.lineWidth = selected ? 1.6 : 1;
+    ctx.fill();
+    ctx.stroke();
+    if (full) {
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#603898';
+      arc(radius * rangeFactor());
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (!selected || !trailer) continue;
+    const dx = Math.cos(bearing) * scale;
+    const dy = Math.sin(bearing) * scale;
+    const reach = Math.max(26 / scale, radius * .84);
+    const intercept = sectorIntercept(sector.tilt, mastHeight);
+    if (intercept !== null && Number.isFinite(intercept)) {
+      ctx.beginPath();
+      ctx.arc(x + dx * intercept, y + dy * intercept, 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ad650a';
+      ctx.fill();
+    }
+    label(ctx, `S${index + 1} · ${sector.tilt}° down`, x + dx * reach + 3, y + dy * reach, '#24456b');
+  }
+  ctx.restore();
+}
+
 const teamPlanId = 'aseel-team-m4-t2-v1';
 
 function openTeamPlan() {
@@ -4050,21 +4158,29 @@ function openTeamPlan() {
     plan.pitch = {
       title: 'Keep the egress fleet connected',
       decision: 'Equip all 14 emergency vehicles with roof antennas and priority LTE. Share locations with dispatch. Put quiet backup and targeted small cells where the team can verify the greatest benefit.',
-      validation: 'Drive both crash junctions and the outer route under game-day conditions. Test PTT in both directions and verify location pins. Check charged battery runtime and small-cell backhaul. Measure response time with the proposed staging plan.',
+      validation: 'Drive both crash junctions and the outer route under game-day conditions. Test PTT both ways and verify location pins. Measure RSRP and SINR for the proposed aims, starting with T3 S1 at Fox Hollow for the 4×4 MIMO trial. Check battery runtime, small-cell backhaul and response time with the proposed staging plan.',
     };
     workspace.scenarios.push(plan);
   }
+  applyTeamSectorAims(plan);
   switchTo(plan.id);
+  const t3 = plan.assets.find(asset => asset.id === 'T3');
+  if (t3) {
+    selectedAsset = t3.id;
+    showEditor();
+  }
   setTab('map');
   fit();
 }
 
 workspace = loadWorkspace();
+const savedTeamPlan = workspace.scenarios.find(s => s.id === teamPlanId);
+if (savedTeamPlan) applyTeamSectorAims(savedTeamPlan);
 elapsed = current().minute ?? 0;
 byId('map-caption').innerHTML = `<span class="map-source-keys">${sourceRef('private', 'Private LTE · ASEEL Data B/D/E')}${sourceRef('public', 'Public LTE shading · FCC / Esri Dec. 2025')}${sourceRef('range', 'Dashed range · Data B + NIST model')}${sourceRef('map', 'Basemap and routes · OpenStreetMap / Data A')}${sourceRef('venue', 'Venue Wi-Fi and DAS')}${sourceRef('inputs', 'Custom layers and study points')}</span>`;
 showSources();
 byId('stadium-source-links').innerHTML = `${sourceRef('survey', 'Stadium survey · Data B')} · ${sourceRef('venue', 'Venue networks · Data D and Penn State')}`;
-byId('radio-source-links').innerHTML = `${sourceRef('private', 'Radio specifications · Data E')} · ${sourceRef('range', 'Range model')} · ${sourceRef('cost', 'Equipment specifications and prices')}`;
+byId('radio-source-links').innerHTML = `${sourceRef('private', 'Radio specifications · Data E')} · ${sourceRef('range', 'Range model')} · ${sourceRef('sector', 'Sector aiming')} · ${sourceRef('cost', 'Equipment specifications and prices')}`;
 byId('road-source-links').insertAdjacentHTML('beforeend', ` ${sourceRef('survey', 'Packet measurements')} · ${sourceRef('public', 'FCC public LTE grid')}`);
 showEvidence();
 showCoverageContext();
