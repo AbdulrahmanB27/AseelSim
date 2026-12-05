@@ -644,6 +644,107 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
   .rf-board .rf-spectrum, .rf-board .rf-layout { grid-template-columns: minmax(0, 1fr); }
   .rf-measurements { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.storm-pitch {
+  --storm-ink: #132a43;
+  --storm-muted: #46607a;
+  --storm-light: #dce8f5;
+  --storm-blue: #195d83;
+  --storm-teal: #00695f;
+  background: #f6f9fd;
+  border: 1px solid #d7e3ef;
+  border-radius: .7rem;
+  color: var(--storm-ink);
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.storm-pitch :is(h2,h3,p,dl,dd) { margin: 0; }
+.storm-pitch-header {
+  background: #162f4a;
+  color: #fff;
+  display: grid;
+  gap: clamp(.65rem, 1.6vw, 1.2rem);
+  padding: clamp(.92rem, 2.3vw, 2rem) clamp(1rem, 2.8vw, 2.3rem);
+}
+.storm-pitch-meta { display: flex; flex-wrap: wrap; gap: .4rem .9rem; justify-content: space-between; color: #c5dbf1; font-size: .85em; font-weight: 700; }
+.storm-pitch-meta span:first-child { color: #f4ca74; }
+.storm-pitch .storm-pitch-header h2 { color: #fff; font-size: clamp(1.6rem, 4vw, 3.85rem); font-weight: 780; letter-spacing: -.048em; line-height: 1.02; }
+.storm-pitch-title-break { display: none; }
+.storm-pitch-facts { background: #eaf1fb; display: grid; grid-template-columns: .8fr 1.08fr 1.2fr; }
+.storm-pitch-facts > div { border-right: 1px solid #d7e3ef; min-width: 0; padding: .75rem 1rem; }
+.storm-pitch-facts > div:last-child { border-right: 0; }
+.storm-pitch-facts dt { color: var(--storm-muted); font-size: .82em; font-weight: 730; }
+.storm-pitch-facts dd { font-size: clamp(1.38rem, 3.3vw, 2.6rem); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.045em; line-height: 1.1; margin-top: .15rem; }
+.storm-pitch-facts dd span { font-size: .64em; letter-spacing: -.02em; }
+.storm-pitch-facts .storm-pitch-venue dd { font-size: clamp(1.08rem, 2.2vw, 1.87rem); letter-spacing: -.03em; }
+.storm-pitch-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; margin: 0; padding: 1rem 0; }
+.storm-pitch-steps li { border-right: 1px solid #dbe5f0; display: grid; gap: .35rem; min-width: 0; align-content: start; padding: 0 1rem; }
+.storm-pitch-steps li:last-child { border-right: 0; }
+.storm-pitch-steps li > span { color: var(--storm-teal); font-size: .8em; font-weight: 760; }
+.storm-pitch .storm-pitch-steps h3 { color: var(--storm-ink); font-size: clamp(1rem, 1.9vw, 1.5rem); letter-spacing: -.022em; line-height: 1.12; }
+.storm-pitch .storm-pitch-steps p { color: var(--storm-muted); font-size: .92em; line-height: 1.4; }
+.storm-pitch .storm-pitch-custom-copy { border-top: 1px solid #dbe5f0; color: var(--storm-muted); font-size: 1.03em; line-height: 1.38; padding: .65rem 1rem 1rem; overflow-wrap: anywhere; }
+.storm-pitch-footer { align-items: center; background: #dfefe9; display: flex; flex-wrap: wrap; gap: .42rem .85rem; justify-content: space-between; padding: .7rem 1rem; }
+.storm-pitch-footer > div { display: grid; gap: .11rem; }
+.storm-pitch-footer strong { color: #0e544c; font-size: clamp(1.15rem, 2.3vw, 1.75rem); font-variant-numeric: tabular-nums; line-height: 1; }
+.storm-pitch-footer span { color: #325c58; font-size: .75em; }
+.storm-pitch .storm-pitch-footer p { color: #236056; font-size: .79em; font-weight: 690; }
+.storm-pitch-team-note { background: #fff; border-top: 1px solid #d7e3ef; display: grid; gap: .26rem; overflow-wrap: anywhere; padding: .8rem 1rem; }
+.storm-pitch-team-note strong { color: var(--storm-muted); font-size: .81em; }
+.storm-pitch .storm-pitch-team-note p { white-space: pre-wrap; }
+.storm-pitch--standalone { aspect-ratio: 16 / 9; font-size: clamp(.86rem, 1.55vw, 1.25rem); grid-template-rows: 1.35fr auto 1fr auto; margin-inline: auto; max-width: 1440px; width: 100%; }
+.storm-pitch--standalone .storm-pitch-header { align-content: center; }
+.storm-pitch--standalone .storm-pitch-facts > div, .storm-pitch--standalone .storm-pitch-steps li { padding-inline: clamp(.8rem, 3vw, 2.3rem); }
+.storm-pitch--standalone .storm-pitch-steps { align-content: center; }
+.storm-pitch--standalone:has(.storm-pitch-custom-copy) { grid-template-rows: 1.1fr auto auto .75fr auto; }
+.storm-pitch--standalone .storm-pitch-footer, .storm-pitch--standalone .storm-pitch-custom-copy { padding-inline: clamp(1rem, 2.8vw, 2.3rem); }
+@media (max-width: 680px) {
+  .storm-pitch--standalone { aspect-ratio: auto; grid-template-rows: auto; }
+  .storm-pitch-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .storm-pitch-facts .storm-pitch-venue { border-top: 1px solid #d7e3ef; grid-column: 1 / -1; }
+  .storm-pitch-steps { grid-template-columns: minmax(0,1fr); padding: 0; }
+  .storm-pitch-steps li { border-bottom: 1px solid #dbe5f0; border-right: 0; padding-block: .65rem; }
+  .storm-pitch-steps li:last-child { border-bottom: 0; }
+}
+@media print {
+  .storm-pitch { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .storm-pitch--standalone { aspect-ratio: 16 / 9; border: 0; border-radius: 0; max-width: none; }
+  .storm-pitch--standalone .storm-pitch-facts { grid-template-columns: .8fr 1.08fr 1.2fr; }
+  .storm-pitch--standalone .storm-pitch-facts .storm-pitch-venue { border-top: 0; grid-column: auto; }
+  .storm-pitch--standalone .storm-pitch-steps { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .storm-pitch--standalone .storm-pitch-steps li { border-bottom: 0; }
+}
+
+.storm-hero { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 1rem 2rem; border-radius: 10px; padding: clamp(1rem, 3vw, 2.25rem); color: #f4f7fc; background: #172a44; }
+.storm-hero h2 { font-size: clamp(1.65rem, 4vw, 2.85rem); font-weight: 690; letter-spacing: -.045em; line-height: 1.1; }
+.storm-hero p { margin-top: .4rem; color: #d0deec; }
+.storm-hero dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .85rem; }
+.storm-hero dl > div { padding: .35rem .75rem; border-left: 2px solid #e5b55b; }
+.storm-hero dd { margin: 0; font-size: clamp(1.45rem, 3.2vw, 2.2rem); font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.storm-hero dt { color: #d0deec; font-size: .8rem; }
+.storm-actions, .storm-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.storm-actions { padding: .8rem .12rem; }
+.storm-actions > div { display: flex; gap: .45rem; flex-wrap: wrap; }
+.storm-card { background: white; border: 1px solid var(--rule); border-radius: 8px; padding: clamp(.85rem, 2vw, 1.4rem); margin-bottom: .75rem; min-width: 0; }
+.storm-card > h3, .storm-card-head h3 { font-size: 1.14rem; letter-spacing: -.02em; }
+.storm-card p { margin: .24rem 0 .5rem; }
+.storm-phases, .storm-figures { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; margin-top: .6rem; }
+.storm-phases article { border-left: 2px solid #6694bd; padding: .05rem .6rem; }
+.storm-phases h4 { margin: 0 0 .3rem; font-size: .91rem; }
+.storm-phases p { font-size: .84rem; }
+.storm-fields { grid-template-columns: repeat(4,minmax(0,1fr)); align-items: end; }
+.storm-figures { border-block: 1px solid var(--rule); padding: .66rem 0; margin-bottom: .65rem; }
+.storm-figures strong { display: block; color: #1c5089; font-size: 1.18rem; font-variant-numeric: tabular-nums; }
+.storm-figures span { color: var(--muted); display: block; font-size: .77rem; }
+#storm-embedded-slide { margin-top: .75rem; }
+.storm-pitch .storm-pitch-footer { width: 100%; max-width: none; margin: 0; }
+.presentation-details > .presentation-storm-slide { padding: 0; grid-column: 1 / -1; border: 0; background: transparent; }
+#storm-print { display: none; }
+@media (max-width: 760px) { .storm-hero { grid-template-columns: minmax(0, 1fr); } .storm-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 540px) { .storm-phases { grid-template-columns: minmax(0,1fr); gap: .55rem; } .storm-figures strong { font-size: .96rem; } }
+@media print { body.storm-printing > :is(.masthead, main, footer) { display: none !important; } body.storm-printing { background: white; } body.storm-printing #storm-print { display: block; page: surprise-slide; print-color-adjust: exact; -webkit-print-color-adjust: exact; } @page surprise-slide { size: 12in 6.75in; margin: 0; } }
 </style>
 </head>
 <body>
@@ -654,7 +755,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
   <main>
     <section class="scenario-bar" aria-label="Scenario controls">
       <div class="scenario-select"><label for="scenario">Scenario</label><select id="scenario"></select><button id="fork" type="button">Duplicate</button><button id="new-scenario" type="button">New from baseline</button></div>
-      <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="coverage" type="button">Coverage</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
+      <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="coverage" type="button">Coverage</button><button data-tab="storm" type="button">Surprise</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
     </section>
     <div id="metrics" class="metrics" aria-label="Scenario metrics"></div>
     <section id="map-view" class="view map-workspace" aria-label="Egress map and map editor">
@@ -663,7 +764,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
         <div class="map-frame"><canvas id="map-canvas" tabindex="0" aria-label="Illustrative coverage map. In placement mode, press Enter here to place at map center."></canvas></div>
         <div class="map-legend"><span><i class="key owned"></i>Baseline</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Private footprint</span><span><i class="line gap"></i>Outside footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>FCC sample locations</span><label class="check"><input id="show-rings" type="checkbox" checked> Footprints</label></div>
         <div class="power-strip"><label class="check"><input id="battery-drill" type="checkbox"> Battery-only drill</label><label class="check" for="drill-at">Start minute <input id="drill-at" type="number" min="0" max="240" step="any" value="0"></label><span id="power-summary"></span><button id="open-power" type="button">Edit tower power</button></div>
-        <div class="timeline"><button id="play" type="button">Play</button><label for="elapsed">Egress minute <strong id="elapsed-text">0 / 45</strong></label><input id="elapsed" type="range" value="0" min="0" step="0.25" max="45"><span id="timeline-status"></span></div>
+        <div class="timeline"><button id="play" type="button">Play</button><label for="elapsed"><span id="timeline-label">Egress minute</span> <strong id="elapsed-text">0 / 45</strong></label><input id="elapsed" type="range" value="0" min="0" step="0.25" max="45"><span id="timeline-status"></span></div>
         <p class="map-caption" id="map-caption"></p>
         <div id="road-distance-context"></div>
       </div>
@@ -701,12 +802,14 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
         <div id="carrier-context" tabindex="-1"></div>
       </section>
     </section>
+    <section id="storm-view" class="view" aria-label="Lightning delay surprise event" hidden></section>
     <section id="compare-view" class="view content-view" hidden></section>
     <section id="cost-view" class="view content-view" hidden></section>
     <section id="data-view" class="view content-view" hidden></section>
     <section id="present-view" class="view" aria-label="Presentation" hidden></section>
   </main>
   <footer><span>ASEEL v3.1 · Team planning workspace</span><span>Layout and results stay in this browser unless exported.</span></footer>
+  <div id="storm-print"></div>
   <script>window.ASEEL_PACKET = {
   catalog: [
     { id: "indoor-cell", name: "Indoor CBRS small cell + mount", upfront: 4500, monthly: 0, perGame: 0, description: "Per cell. About 25 m in a full bowl. Needs power and backhaul. About 15 min on a pre-wired port." },
@@ -827,6 +930,15 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
         ["Outage minute", "A minute during which a zone delivers less than 50% of responder data."],
         ["Cost per game day", "Service, labor and consumables for one home game. Divide monthly fees by three home games per month. Compare up-front capital separately."],
         ["Budget catalog convention", "A displayed $0 in a fee column means the price list gives no fee there. Add the expected labor, backhaul, consumables, integration or recurring service on separate lines when needed."],
+      ],
+    },
+    {
+      title: "Organizer surprise · Lightning delay",
+      ref: "3:00 PM organizer briefing · All teams",
+      rows: [
+        ["Lightning delay", "A severe thunderstorm forces a 45-minute lightning delay."],
+        ["Shelter demand", "Fans already inside stay in place. An additional 40,000 tailgaters shelter in the concourses and tunnels."],
+        ["Presentation requirement", "Include one slide explaining how the upgraded system handles the surprise event."],
       ],
     },
     {
@@ -1236,8 +1348,8 @@ function validWorkspace(candidate) {
   const optionalCount = value => value === '' || (Number.isInteger(value) && value >= 0 && value <= 1000000);
   const uniqueIds = items => new Set(items.map(item => item.id)).size === items.length;
   return candidate?.version === 1 && validEvidence(candidate.evidence) && validCarrierLayers(candidate.carrierLayers) && Array.isArray(candidate.scenarios) && candidate.scenarios.length > 0 && candidate.scenarios.length <= 80 && candidate.scenarios.every(s =>
-    s && text(s.id) && text(s.name) && text(s.note) && within(s.budget, 0, 10000000) && within(s.games, 1, 50) && within(s.vehicles, 0, 10000) && within(s.duration, 1, 240) && within(s.minute ?? 0, 0, s.duration) && within(s.drillAt ?? 0, 0, 240) && (s.drill === undefined || typeof s.drill === 'boolean') && validPitch(s.pitch) && within(s.labor ?? 0, 0, 10000) && optionalCount(s.attempts) && optionalCount(s.failed) &&
-    Array.isArray(s.assets) && s.assets.length <= 250 && s.assets.every(a => point(a) && [a.id, a.name, a.kind, a.note, a.product].every(text) && within(a.radius, 0, 12000) && within(a.height, 0, 300) && within(a.sweep, 1, 360) && within(a.bearing, 0, 359) && typeof a.online === 'boolean' && typeof a.lowered === 'boolean' && validPower(a.power)) && uniqueIds(s.assets) &&
+    s && text(s.id) && text(s.name) && text(s.note) && within(s.budget, 0, 10000000) && within(s.games, 1, 50) && within(s.vehicles, 0, 10000) && within(s.duration, 1, 240) && within(s.minute ?? 0, 0, s.duration) && within(s.drillAt ?? 0, 0, 240) && (s.drill === undefined || typeof s.drill === 'boolean') && validStorm(s) && validPitch(s.pitch) && within(s.labor ?? 0, 0, 10000) && optionalCount(s.attempts) && optionalCount(s.failed) &&
+    Array.isArray(s.assets) && s.assets.length <= 250 && s.assets.every(a => point(a) && [a.id, a.name, a.kind, a.note, a.product].every(text) && within(a.radius, 0, 12000) && within(a.height, 0, 300) && within(a.sweep, 1, 360) && within(a.bearing, 0, 359) && typeof a.online === 'boolean' && typeof a.lowered === 'boolean' && (a.stormBackhaul === undefined || typeof a.stormBackhaul === 'boolean') && validPower(a.power)) && uniqueIds(s.assets) &&
     Array.isArray(s.routes) && s.routes.length <= 50 && s.routes.every(r => r && text(r.id) && text(r.name) && typeof r.enabled === 'boolean' && Array.isArray(r.points) && r.points.length <= 100 && r.points.every(point)) && uniqueIds(s.routes) &&
     s.quantities && typeof s.quantities === 'object' && !Array.isArray(s.quantities) && Object.values(s.quantities).every(q => within(q, 0, 100000)) &&
     Array.isArray(s.custom) && s.custom.length <= 100 && s.custom.every(q => q && [q.id, q.name, q.url, q.description].every(text) && [q.upfront, q.monthly, q.perGame].every(cost => cost === null || within(cost, 0, 10000000)) && typeof q.combustion === 'boolean') && uniqueIds(s.custom)
@@ -1286,12 +1398,12 @@ function save() {
 
 function getAsset() { return current().assets.find(a => a.id === selectedAsset); }
 function getRoute() { return current().routes.find(r => r.id === selectedRoute); }
-function activeRadius(asset) { return asset.lowered ? Math.min(200, asset.radius) : asset.radius; }
+function activeRadius(asset, scenario, minute) { return asset.lowered || stormMastRestricted(asset, scenario, minute) ? Math.min(200, asset.radius) : asset.radius; }
 
 function footprintAt(point, assets) {
   return assets.some(asset => {
     const range = dist(point, asset);
-    if (range > activeRadius(asset)) return false;
+    if (range > asset.effectiveRadius) return false;
     if (asset.sweep >= 360 || range === 0) return true;
     const heading = Math.atan2(point.x - asset.x, asset.y - point.y) * 180 / Math.PI;
     return Math.abs((heading - asset.bearing + 540) % 360 - 180) <= asset.sweep / 2;
@@ -1300,7 +1412,7 @@ function footprintAt(point, assets) {
 
 function evaluate(s, power = getScenarioPower(s)) {
   const available = new Set(power.rows.filter(row => row.available).map(row => row.id));
-  const nodes = s.assets.filter(asset => available.has(asset.id) && activeRadius(asset) > 0);
+  const nodes = s.assets.filter(asset => available.has(asset.id)).map(asset => ({ ...asset, effectiveRadius: activeRadius(asset, s, power.minutes) })).filter(asset => asset.effectiveRadius > 0);
   const routes = s.routes.map(route => {
     const sections = [];
     let total = 0;
@@ -1338,10 +1450,12 @@ function budget(s) {
     if (packs) mapped.set('battery-pack', (mapped.get('battery-pack') ?? 0) + packs);
   }
   const items = [...catalog, { id: 'recurring-labor', name: 'Recurring technician labor', upfront: 0, monthly: 0, perGame: 85, description: 'Per technician-hour each game, packet p. 8.' }, ...s.custom];
+  if (profileHours(s) > 0) items.push({ id: 'storm-profile-labor', name: 'Responder Wi-Fi profile setup', upfront: 85, monthly: 0, perGame: 0, description: 'One-time labor. Packet p. 8 allows 2 hours per 100 devices at $85/hour. Set enrollments on Surprise.' });
   for (const id of new Set([...Object.keys(s.quantities), ...mapped.keys()])) {
     if (!items.some(item => item.id === id)) items.push({ id, name: `Unresolved item (${id})`, upfront: null, monthly: null, perGame: null, description: '' });
   }
-  const rows = items.map(item => ({ ...item, mapped: mapped.get(item.id) ?? 0, manual: item.id === 'recurring-labor' ? s.labor ?? 0 : s.quantities[item.id] ?? 0 })).map(item => ({ ...item, quantity: item.mapped + item.manual }));
+  const managed = { 'recurring-labor': s.labor ?? 0, 'storm-profile-labor': profileHours(s) };
+  const rows = items.map(item => ({ ...item, mapped: mapped.get(item.id) ?? 0, managed: Object.hasOwn(managed, item.id), manual: managed[item.id] ?? s.quantities[item.id] ?? 0 })).map(item => ({ ...item, quantity: item.mapped + item.manual }));
   const included = rows.filter(row => row.quantity > 0);
   const sum = field => included.reduce((total, row) => total + row.quantity * (row[field] ?? 0), 0);
   const upfront = sum('upfront');
@@ -1378,6 +1492,7 @@ function refresh(drawFields = true) {
     byId('scenario').innerHTML = workspace.scenarios.map(item => choice(item.id, item.name, s.id)).join('');
     if (tab === 'map') showEditor();
     if (tab === 'coverage') setCoverageSection(coverageSection);
+    if (tab === 'storm') showStorm();
     if (tab === 'compare') showComparison();
     if (tab === 'cost') showCosts();
     if (tab === 'present') showPresentation();
@@ -1414,6 +1529,7 @@ function showEditor() {
     ${asset.kind !== 'marker' ? `${field('Radius (m)', 'a-radius', asset.radius, { type: 'number', min: 0, max: 12000 })}${field('Mast height (m)', 'a-height', asset.height, { type: 'number', min: 0, max: 300, step: 'any' })}
     ${field('Bearing (° from north)', 'a-bearing', asset.bearing, { type: 'number', min: 0, max: 359 })}${field('Arc width (°)', 'a-sweep', asset.sweep, { type: 'number', min: 1, max: 360 })}
     <label class="check field full"><input type="checkbox" id="a-online"${on(asset.online)}> Radio and backhaul ready</label>
+    ${s.storm && asset.height > 10 && ['baseline', 'trailer'].includes(asset.kind) ? `<label class="check field full"><input type="checkbox" id="a-stormBackhaul"${on(asset.stormBackhaul)}> Backhaul tested with mast lowered</label>` : ''}
     ${asset.kind === 'baseline' ? `<label class="check field full"><input type="checkbox" id="a-lowered"${on(asset.lowered)}> Lower to 3 m (radius up to 200 m)</label>` : `<label class="field full">Linked cost item<select id="a-product">${choice('', 'Select a cost item', asset.product)}${[...catalog, ...s.custom].map(item => choice(item.id, item.name, asset.product)).join('')}</select></label>`}` : ''}
     ${textArea('Asset notes', 'a-note', asset.note, 2)}</div>
     <button id="remove-asset" class="subtle remove" type="button">Remove asset</button>` : '<p class="fine">Choose an asset type, then place it on the map.</p>';
@@ -1429,7 +1545,7 @@ function showEditor() {
     <div class="panel-actions"><button id="point-up" class="subtle" type="button"${selectedPoint === 0 ? ' disabled' : ''}>Earlier</button><button id="point-down" class="subtle" type="button"${selectedPoint === route.points.length - 1 ? ' disabled' : ''}>Later</button><button id="point-delete" class="subtle remove" type="button">Remove point</button></div>` : ''}
     <div class="panel-actions add-row"><button id="add-point" type="button">Draw point</button><button id="remove-route" class="subtle remove" type="button">Delete route</button></div>` : ''}
     <button id="new-route" type="button" class="add-row">New route</button>`;
-  byId('scenario-fields').innerHTML = `<div class="field-grid">${field('Scenario name', 's-name', s.name, { full: true })}${field('Upfront cap ($)', 's-budget', s.budget, { type: 'number', min: 0, max: 10000000 })}${field('Games per month', 's-games', s.games, { type: 'number', min: 1, max: 50 })}${field('Vehicles working exit', 's-vehicles', s.vehicles, { type: 'number', min: 0, max: 10000 })}${field('Timeline (minutes)', 's-duration', s.duration, { type: 'number', min: 1, max: 240 })}${textArea('Design and assumptions', 's-note', s.note)}</div>
+  byId('scenario-fields').innerHTML = `<div class="field-grid">${field('Scenario name', 's-name', s.name, { full: true })}${field('Upfront cap ($)', 's-budget', s.budget, { type: 'number', min: 0, max: 10000000 })}${field('Games per month', 's-games', s.games, { type: 'number', min: 1, max: 50 })}${field('Vehicles working exit', 's-vehicles', s.vehicles, { type: 'number', min: 0, max: 10000 })}${s.storm ? `<div class="field">Storm timeline <strong>${s.duration} min</strong><button data-tab="storm" type="button">Edit timing</button></div>` : field('Timeline (minutes)', 's-duration', s.duration, { type: 'number', min: 1, max: 240 })}${textArea('Design and assumptions', 's-note', s.note)}</div>
     <button id="delete-scenario" class="subtle remove" type="button"${workspace.scenarios.length === 1 ? ' disabled' : ''}>Delete scenario</button>`;
   byId('battery-drill').checked = s.drill ?? false;
   byId('drill-at').value = s.drillAt ?? 0;
@@ -1470,9 +1586,10 @@ function showCosts() {
   const s = current();
   const c = budget(s);
   const rows = c.rows.filter(q => q.id !== 'recurring-labor').map(q => {
-    const source = q.url ? sourceLink(q.url, q.source || 'Price source') : packet.catalog.some(p => p.id === q.id) ? 'Packet p. 8' : 'Add a price source';
+    const source = q.url ? sourceLink(q.url, q.source || 'Price source') : q.managed || packet.catalog.some(p => p.id === q.id) ? 'Packet p. 8' : 'Add a price source';
     const links = (q.additionalSources ?? []).map(item => sourceLink(item.url, item.label)).join(' · ');
-    return `<tr><th scope="row" class="name-cell">${escape(q.name)}<p class="fine">${escape(q.description)}</p><span class="ref">${source}${q.date ? ` · ${escape(q.date)}` : ''}${links ? ` · ${links}` : ''}</span></th><td class="num">${priceCell(q.upfront)}</td><td class="num">${priceCell(q.monthly)}</td><td class="num">${priceCell(q.perGame)}</td><td class="num">${q.mapped}</td><td class="num"><input type="number" aria-label="Additional quantity for ${escape(q.name)}" data-quantity="${escape(q.id)}" min="0" max="100000" step="any" value="${q.manual}"></td><td class="num">${q.quantity}</td></tr>`;
+    const amount = q.managed ? `${Number(q.manual.toFixed(2))} hr` : `<input type="number" aria-label="Additional quantity for ${escape(q.name)}" data-quantity="${escape(q.id)}" min="0" max="100000" step="any" value="${q.manual}">`;
+    return `<tr><th scope="row" class="name-cell">${escape(q.name)}<p class="fine">${escape(q.description)}</p><span class="ref">${source}${q.date ? ` · ${escape(q.date)}` : ''}${links ? ` · ${links}` : ''}</span></th><td class="num">${priceCell(q.upfront)}</td><td class="num">${priceCell(q.monthly)}</td><td class="num">${priceCell(q.perGame)}</td><td class="num">${q.mapped}</td><td class="num">${amount}</td><td class="num">${q.quantity}</td></tr>`;
   }).join('');
   const custom = s.custom.map(q => `<section><div class="section-head"><h3>${escape(q.name)}</h3><button type="button" class="subtle remove" data-drop-price="${escape(q.id)}">Delete price item</button></div>
     <div class="field-grid split-fields" data-custom="${escape(q.id)}">
@@ -1513,7 +1630,7 @@ function switchTo(id) {
 function setTab(value) {
   tab = value;
   byId('metrics').hidden = value === 'coverage';
-  for (const button of document.querySelectorAll('[data-tab]')) {
+  for (const button of document.querySelectorAll('.scenario-bar [data-tab]')) {
     button.classList.toggle('current', value === button.dataset.tab);
     button.setAttribute('aria-pressed', String(value === button.dataset.tab));
     byId(`${button.dataset.tab}-view`).hidden = value !== button.dataset.tab;
@@ -1686,14 +1803,15 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
   if (showCarrier) paintPublicCarrierLayer(ctx, project);
   if (showDistanceGuide) drawRoadDistanceGuide(ctx, project, scale);
   if (showRings) for (const a of s.assets) {
-    if (!powerById.get(a.id)?.available || activeRadius(a) <= 0) continue;
+    const radius = activeRadius(a, s, minute);
+    if (!powerById.get(a.id)?.available || radius <= 0) continue;
     const [x, y] = project(a.x, a.y);
     const bearing = (a.bearing - 90) * Math.PI / 180;
     const half = a.sweep * Math.PI / 360;
     const tint = a.kind === 'baseline' ? '28,98,143' : '100,69,173';
     ctx.beginPath();
     if (a.sweep < 360) ctx.moveTo(x, y);
-    ctx.arc(x, y, activeRadius(a) * scale, bearing - half, bearing + half);
+    ctx.arc(x, y, radius * scale, bearing - half, bearing + half);
     ctx.closePath();
     ctx.fillStyle = `rgba(${tint},.10)`;
     ctx.strokeStyle = `rgba(${tint},.48)`;
@@ -1759,7 +1877,8 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
   drawVenueCoverage(ctx, project, scale);
   if (showCarrier) paintCarrierSamples(ctx, project);
   // Moving icons show one example vehicle per route at the same fraction of distance.
-  const positions = routes.map(r => routePosition(r, minute / s.duration)).filter(Boolean);
+  const progress = scenarioRouteProgress(s, minute);
+  const positions = progress === null ? [] : routes.map(r => routePosition(r, progress)).filter(Boolean);
   if (minute > 0 || animate) for (const {point, inRange} of positions) {
     const [x, y] = project(point.x, point.y);
     ctx.beginPath();
@@ -1810,16 +1929,19 @@ function draw() {
   byId('elapsed').value = elapsed;
   byId('elapsed-text').textContent = `${Number(elapsed.toFixed(1))} / ${s.duration}`;
   byId('play').textContent = playing ? 'Pause' : 'Play';
-  byId('timeline-status').textContent = positions.length ? `${positions.filter(p => p.inRange).length}/${positions.length} sample vehicles in footprint` : 'No active route';
+  byId('timeline-label').textContent = s.storm ? 'Drill minute' : 'Egress minute';
+  const holding = s.storm && elapsed < stormRelease(s);
+  byId('timeline-status').textContent = holding ? `Shelter hold · +40,000 fans · egress starts minute ${stormRelease(s)}` : positions.length ? `${positions.filter(p => p.inRange).length}/${positions.length} sample vehicles in footprint` : 'No active route';
   paintPowerReadouts(powerSnapshot);
 }
 
 function changeMinute(minute) {
   const s = current();
+  const changedPhase = s.storm && (elapsed < stormRelease(s)) !== (minute < stormRelease(s));
   elapsed = minute;
   s.minute = minute;
   const next = getScenarioPower(s, minute);
-  const changed = next.rows.some((row, i) => row.available !== powerSnapshot.rows[i]?.available);
+  const changed = changedPhase || next.rows.some((row, i) => row.available !== powerSnapshot.rows[i]?.available);
   powerSnapshot = next;
   if (changed) results = evaluate(s, next);
   if (changed || Math.floor(minute) !== paintedMinute) paintMetrics(s);
@@ -1980,7 +2102,7 @@ function scheduleFieldRefresh() {
   }, 240);
 }
 
-const assetFields = { name: 'name', x: 'x', y: 'y', radius: 'radius', height: 'height', bearing: 'bearing', sweep: 'sweep', note: 'note', lowered: 'lowered', online: 'online', product: 'product' };
+const assetFields = { name: 'name', x: 'x', y: 'y', radius: 'radius', height: 'height', bearing: 'bearing', sweep: 'sweep', note: 'note', lowered: 'lowered', online: 'online', product: 'product', stormBackhaul: 'stormBackhaul' };
 const settingsFields = { name: 'name', budget: 'budget', games: 'games', vehicles: 'vehicles', duration: 'duration', note: 'note', attempts: 'attempts', failed: 'failed', labor: 'labor' };
 
 function readField(input) {
@@ -2000,6 +2122,7 @@ document.addEventListener('change', event => {
   if (input.id === 'point-picker') { selectedPoint = Number(input.value); refresh(); return; }
 
   const [prefix, key] = (input.id || '').split('-');
+  if (prefix === 'storm' && s.storm) { changeStormSetting(key, readField(input)); return; }
   if (prefix === 'a' && key in assetFields && getAsset()) getAsset()[assetFields[key]] = readField(input);
   else if (prefix === 'power' && Object.hasOwn(towerDefaults(getAsset() ?? {}), key) && getAsset()) {
     getAsset().power = { ...getAsset().power, [key]: readField(input) };
@@ -2049,6 +2172,9 @@ document.addEventListener('click', event => {
     case 'fit': fit(); return;
     case 'jump-carriers': coverageSection = 'roads'; setTab('coverage'); byId('carrier-context').focus(); return;
     case 'coverage-open-map': setTab('map'); return;
+    case 'storm-open-map': setTab('map'); return;
+    case 'storm-create': createStormScenario(); return;
+    case 'storm-print-slide': printStormSlide(); return;
     case 'junctions': frameBounds(-850, -690, 420, 470); return;
     case 'zoom-in': zoom(1.4); return;
     case 'zoom-out': zoom(1 / 1.4); return;
@@ -2175,15 +2301,25 @@ function validPower(power) {
 function getTowerPower(asset, scenario, minute = scenario.minute ?? 0) {
   const { mode, at, load, kwh, charge, usable, packs } = towerSettings(asset);
   const start = Math.min(mode === 'battery' ? 0 : mode === 'fail' ? at : Infinity, scenario.drill ? scenario.drillAt ?? 0 : Infinity);
-  const usingBattery = minute >= start;
+  const stormUntil = stormShoreCutUntil(asset, scenario);
+  const usingBattery = minute >= start || minute < stormUntil;
+  const batteryMinutes = Math.min(minute, stormUntil) + Math.max(0, minute - Math.max(stormUntil, start));
   const nameplate = kwh + packs * 5;
   const factor = charge / 100 * usable / 100;
   const usableKwh = nameplate * factor;
   const stockOutdoor = asset.kind === 'outdoor' && load === 0 && kwh === 0 && packs === 0;
   const runtime = stockOutdoor ? 600 * factor : load > 0 ? usableKwh / load * 60 : null;
-  const remaining = usingBattery && runtime !== null ? Math.max(0, runtime - (minute - start)) : runtime;
-  const available = asset.online && (!usingBattery || (remaining !== null && remaining > 0));
-  const status = !asset.online ? 'Radio or backhaul unavailable' : !usingBattery ? 'Normal source' : remaining === null ? 'Battery input needed' : remaining <= 0 ? 'Battery depleted' : 'On battery';
+  const remaining = runtime === null ? null : Math.max(0, runtime - batteryMinutes);
+  const restricted = stormMastRestricted(asset, scenario, minute);
+  const stowed = restricted && !['baseline', 'trailer'].includes(asset.kind);
+  const stormBackhaulUnverified = restricted && !asset.stormBackhaul;
+  const available = asset.online && (!usingBattery || (remaining !== null && remaining > 0)) && !stowed && !stormBackhaulUnverified;
+  let status = usingBattery ? 'On battery' : 'Normal source';
+  if (!asset.online) status = 'Radio or backhaul unavailable';
+  else if (stowed) status = 'Mast stowed for lightning';
+  else if (usingBattery && remaining === null) status = 'Battery input needed';
+  else if (usingBattery && remaining <= 0) status = 'Battery depleted';
+  else if (stormBackhaulUnverified) status = 'Lowered · storm backhaul unverified';
   return { id: asset.id, name: asset.name, load, kwh: nameplate, usableKwh, runtime, remaining, usingBattery, available, status, stockOutdoor };
 }
 
@@ -2607,7 +2743,7 @@ function pitchFields() {
     ['alternativeTwo', 'Second alternative and trade-off', 1200, 'Give a specific cost, footprint, or operational comparison.'],
     ['twist', 'Quiet zone response', 900, 'Which additional equipment stays quiet, and what trade-off does that require?'],
     ['risks', 'Risks and mitigations', 1800, 'List your top three risks. Pair each risk with an action.'],
-    ['surprise', 'Surprise event and response', 1200, 'Add the organizer’s event and how the design handles it.'],
+    ['surprise', 'Lightning delay response', 1200, 'Write the team’s shelter communications, quiet backup and egress restart response.'],
     ['validation', 'Validation and assumptions', 1800, 'Describe the test, success measure, and limits of the estimate.'],
     ['ai', 'AI use and disagreement', 1000, 'State the tools and uses. Include a genuine example of a team disagreement and why.'],
   ];
@@ -2728,9 +2864,10 @@ function renderPresentationContent(view) {
     <section><h2>Routes and coverage</h2><p>${km(result.covered)} in the modeled private LTE footprint across ${km(result.total)} of drawn routes. Stadium Wi-Fi and public cellular are separate networks. Verify radio and dispatch performance on the road.</p><p>Baseline private LTE uses 3550–3700 MHz CBRS and 20 MHz channels per sector. The packet gives approximate reliability thresholds of −110 dBm and 3 dB SINR.</p>${presentationRouteTable(result.routes)}</section>
     ${power}
     <section><h2>Quiet zone and budget</h2><p>${escape(quiet)}. Upfront cap ${usd(s.budget)}. Recurring service is allocated over ${escape(s.games)} home games per month.</p>${cost.partial ? '<p>At least one design item still needs a price or source.</p>' : ''}${pitch.twist?.trim() ? presentationParagraph(pitch.twist) : ''}${presentationCostTable(cost, s.games)}</section>
-    <section><h2>Risks and surprise event</h2>${presentationParagraph(pitch.risks, 'Add risks and mitigation actions in Edit brief.')}${pitch.surprise?.trim() ? `<h3>Surprise event</h3>${presentationParagraph(pitch.surprise)}` : ''}</section>
+    <section><h2>Risks and mitigations</h2>${presentationParagraph(pitch.risks, 'Add risks and mitigation actions in Edit brief.')}</section>
     <section><h2>Validation and assumptions</h2>${presentationParagraph(pitch.validation, 'Use same-route field trials with actual dispatch and vehicle equipment. Count calls taking over five seconds to connect or dropping in the first 60 seconds.')}${pitch.ai?.trim() ? `<h3>AI use and team judgment</h3>${presentationParagraph(pitch.ai)}` : ''}</section>
     ${presentationEvidence()}
+    <section class="presentation-storm-slide">${stormPitchMarkup(s)}</section>
   </div>`;
   const target = view.querySelector('#presentation-map-canvas');
   if (typeof renderPresentationMap === 'function') {
@@ -3396,11 +3533,145 @@ function paintDeploymentRadioTable() {
   const power = getScenarioPower(s);
   const radioAssets = s.assets.filter(asset => asset.kind !== 'marker');
   const statusFor = new Map(power.rows.map(row => [row.id, row.status]));
-  const rows = radioAssets.map(asset => `<tr><th scope="row">${escape(asset.name)}</th><td>${asset.kind === 'baseline' || asset.kind === 'trailer' ? '3' : '—'}</td><td>${asset.lowered ? '3' : escape(asset.height)} m</td><td>${activeRadius(asset)} m</td><td>${asset.sweep === 360 ? '360° planning ring' : `${asset.bearing}° bearing / ${asset.sweep}° arc`}</td><td>${escape(statusFor.get(asset.id))}</td></tr>`).join('');
+  const rows = radioAssets.map(asset => {
+    const trailer = ['baseline', 'trailer'].includes(asset.kind);
+    const restricted = stormMastRestricted(asset, s, power.minutes);
+    const stowed = restricted && !trailer;
+    const height = stowed ? 'Stowed' : `${asset.lowered || restricted ? 3 : asset.height} m`;
+    const radius = stowed ? '—' : `${activeRadius(asset, s, power.minutes)} m`;
+    return `<tr><th scope="row">${escape(asset.name)}</th><td>${trailer ? '3' : '—'}</td><td>${height}</td><td>${radius}</td><td>${asset.sweep === 360 ? '360° planning ring' : `${asset.bearing}° bearing / ${asset.sweep}° arc`}</td><td>${escape(statusFor.get(asset.id))}</td></tr>`;
+  }).join('');
   byId('coverage-deployment').innerHTML = `<div class="coverage-block-head"><div><h3>Radio assets in this scenario</h3><p>${escape(s.name)} · egress minute ${Number((s.minute ?? 0).toFixed(1))}</p></div><button id="coverage-open-map" type="button">Edit on map</button></div>
     <p class="fine">Map radii and bearings are adjustable planning settings. The three-sector count is the packet specification for each baseline trailer and the same-design towable trailer. Packet p. 6.</p>
     ${rows ? `<div class="table-scroll"><table><thead><tr><th>Asset</th><th>Sectors</th><th>Mast</th><th>Configured radius</th><th>Pattern</th><th>Power state</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>This scenario has no radio assets.</p>'}`;
 }
+
+const stormPitchSteps = [
+  ['Shelter', 'Concourses and tunnels', 'Enable and test responder Wi‑Fi calling. Dispatch relays existing UHF staff reports.'],
+  ['Hold', 'Quiet power', 'Lower tall masts. Use approved batteries and verify independent backhaul.'],
+  ['Restore', 'M4 egress', 'After the official all-clear, test dispatch and resume egress routing.'],
+];
+
+function stormPitchMarkup(s, { standalone = false, metrics = null } = {}) {
+  const team = s?.pitch?.team?.trim();
+  const response = s?.pitch?.surprise?.trim() || '';
+  const shortResponse = response && response.length <= 280 && response.split(/\s+/u).length <= 34;
+  const useCustomSlideCopy = standalone && shortResponse;
+  const modelNote = metrics?.label && metrics?.value != null
+    ? `<div class="storm-pitch-model"><strong>${escape(metrics.value)}</strong><span>${escape(metrics.label)}</span></div>`
+    : '';
+  return `<article class="storm-pitch${standalone ? ' storm-pitch--standalone' : ''}" aria-label="Lightning delay response slide">
+    <header class="storm-pitch-header">
+      <div class="storm-pitch-meta"><span>Surprise event</span><span>${team ? `Team ${escape(team)} · ` : ''}M4 + T2</span></div>
+      <h2>Keep dispatch connected<br class="storm-pitch-title-break"> through the storm</h2>
+    </header>
+    <dl class="storm-pitch-facts">
+      <div><dt>Lightning delay</dt><dd>45<span> min</span></dd></div>
+      <div><dt>Additional shelter arrivals</dt><dd>+40,000</dd></div>
+      <div class="storm-pitch-venue"><dt>Concourses and tunnels</dt><dd>Fans inside stay put</dd></div>
+    </dl>
+    <ol class="storm-pitch-steps${useCustomSlideCopy ? ' storm-pitch-steps--custom' : ''}">
+      ${stormPitchSteps.map(([step, heading, copy]) => `<li><span>${step}</span><h3>${heading}</h3>${useCustomSlideCopy ? '' : `<p>${copy}</p>`}</li>`).join('')}
+    </ol>
+    ${useCustomSlideCopy ? `<p class="storm-pitch-custom-copy">${escape(response)}</p>` : ''}
+    <footer class="storm-pitch-footer">
+      <div><strong>1.125 kWh</strong><span>per trailer · 1.5 kW × 45 min · before derating</span></div>${modelNote}
+      <p>T2 · No new combustion</p>
+    </footer>
+    ${response && !standalone ? `<div class="storm-pitch-team-note"><strong>Team response</strong><p>${escape(response)}</p></div>` : ''}
+  </article>`;
+}
+
+const stormEvent = Object.freeze({ delay: 45, addedFans: 40000, exclusionKm: 10, waitAfterStrike: 30 });
+
+function validStorm(scenario) {
+  const storm = scenario.storm;
+  if (storm === undefined) return true;
+  if (!storm || typeof storm !== 'object') return false;
+  return Number.isInteger(storm.lastStrike) && storm.lastStrike >= 0 && storm.lastStrike <= 90 &&
+    Number.isInteger(storm.egressMinutes) && storm.egressMinutes >= 1 && storm.egressMinutes <= 120 &&
+    Number.isInteger(storm.wifiDevices) && storm.wifiDevices >= 0 && storm.wifiDevices <= 1000 &&
+    typeof storm.restoreShore === 'boolean' && scenario.duration === stormRelease(scenario) + storm.egressMinutes;
+}
+
+function stormRelease(s) {
+  return s.storm ? Math.max(stormEvent.delay, s.storm.lastStrike + stormEvent.waitAfterStrike) : stormEvent.delay;
+}
+
+function stormShoreCutUntil(asset, scenario) {
+  if (!scenario.storm || !['baseline', 'trailer'].includes(asset.kind)) return 0;
+  return scenario.storm.restoreShore ? stormRelease(scenario) : Infinity;
+}
+
+function stormMastRestricted(asset, scenario, minute) {
+  return Boolean(scenario.storm && asset.height > 10 && minute < stormRelease(scenario));
+}
+
+function scenarioRouteProgress(s, minute) {
+  if (!s.storm) return minute / s.duration;
+  const release = stormRelease(s);
+  return minute < release ? null : limit((minute - release) / s.storm.egressMinutes, 0, 1);
+}
+
+function profileHours(s) { return (s.storm?.wifiDevices ?? 0) * .02; }
+
+function createStormScenario() {
+  if (workspace.scenarios.length >= 80) return;
+  const original = current();
+  if (original.storm) return;
+  const scenario = clone(original);
+  scenario.id = uid();
+  scenario.name = `${original.name} · lightning drill`;
+  scenario.minute = 0;
+  scenario.drill = false;
+  scenario.attempts = '';
+  scenario.failed = '';
+  scenario.storm = { lastStrike: 15, egressMinutes: Math.min(original.duration, 120), restoreShore: true, wifiDevices: 300 };
+  scenario.duration = stormRelease(scenario) + scenario.storm.egressMinutes;
+  workspace.scenarios.push(scenario);
+  switchTo(scenario.id);
+}
+
+function changeStormSetting(key, value) {
+  const s = current();
+  if (!s.storm || !Object.hasOwn(s.storm, key)) return;
+  s.storm[key] = value;
+  s.duration = stormRelease(s) + s.storm.egressMinutes;
+  s.minute = elapsed = Math.min(elapsed, s.duration);
+  refresh(false);
+  save();
+  scheduleFieldRefresh();
+}
+
+function showStorm() {
+  const s = current();
+  const storm = s.storm;
+  const release = stormRelease(s);
+  const egress = storm?.egressMinutes ?? Math.min(s.duration, 120);
+  const allBattery = storm && !storm.restoreShore ? release + egress : release;
+  const endOfDelay = storm ? getScenarioPower(s, release - .01) : null;
+  const rows = endOfDelay?.rows.map(row => `<tr><th scope="row">${escape(row.name)}</th><td>${escape(durationLabel(row.runtime))}</td><td>${escape(row.status)}</td></tr>`).join('') ?? '';
+  byId('storm-view').innerHTML = `<header class="storm-hero"><div><h2>Lightning delay</h2><p>Fans already inside remain in place. Tailgaters shelter in the concourses and tunnels.</p></div><dl><div><dd>${stormEvent.delay} min</dd><dt>Organizer’s delay</dt></div><div><dd>+${stormEvent.addedFans.toLocaleString('en-US')}</dd><dt>Additional fans seeking shelter</dt></div></dl></header>
+    <div class="storm-actions"><strong>${escape(s.name)}</strong><div>${storm ? '<button id="storm-open-map" type="button">Run on map</button>' : `<button id="storm-create" class="primary" type="button"${workspace.scenarios.length >= 80 ? ' disabled' : ''}>Create lightning drill</button>`}<button id="storm-print-slide" type="button">Print surprise slide</button></div></div>
+    <section class="storm-card"><h3>Communications during the delay</h3><div class="storm-phases">
+      <article><h4>Shelter operations</h4><p>Keep responders on tested wired-backhaul venue Wi-Fi calling and relay staff UHF through a designated dispatcher. Verify AP power, call setup, and the path to dispatch at the 6 tunnel control points, 4 first-aid rooms, and representative concourses.</p><p class="fine">Venue incident command controls shelter allocation and public messaging. The scenario supplies no zone capacities or shelter split.</p></article>
+      <article><h4>Lightning restrictions</h4><p>Lower masts taller than 10 m within the packet’s ${stormEvent.exclusionKm} km trigger. Keep them down until ${stormEvent.waitAfterStrike} minutes after the last nearby strike and venue release. The drill assumes lot shore power is cut and uses battery backup.</p><p class="fine">A powered mast still needs tested backhaul. A lowered baseline trailer has a nominal 200 m lot radius, compared with 600 m raised.</p></article>
+      <article><h4>Reset for M4 egress</h4><p>After venue release, verify mast, dispatch and backhaul paths, then resume the vehicle route plan. Test both named junctions and the roads out to 4 km. Keep the priority-SIM roof link and a field-tested alternate voice path available.</p><p class="fine">The simulation models timing, geometry and battery energy. The extra crowd supplies no new signal or call-success measurements.</p></article></div></section>
+    <section class="storm-card"><div class="storm-card-head"><div><h3>Drill assumptions</h3><p class="fine">The 45-minute lightning delay and the M4 egress interval are separate.</p></div></div>
+      ${storm ? `<div class="field-grid storm-fields">${field('Last nearby strike (minute from start)', 'storm-lastStrike', storm.lastStrike, { type: 'number', min: 0, max: 90 })}${field('Egress minutes after release', 'storm-egressMinutes', egress, { type: 'number', min: 1, max: 120 })}${field('Responder Wi-Fi profile enrollments', 'storm-wifiDevices', storm.wifiDevices, { type: 'number', min: 0, max: 1000 })}<label class="check field"><input type="checkbox" id="storm-restoreShore"${on(storm.restoreShore)}> Shore power returns at venue release</label></div>` : '<p class="fine">Create a drill from the selected scenario to edit strike timing, restore power, and budget responder Wi-Fi profile work.</p>'}
+      <div class="storm-figures"><div><strong>Minute ${release}</strong><span>Earliest assumed release${storm ? '' : ' · last strike at minute 15'}</span></div><div><strong>${(allBattery * 1.5 / 60).toFixed(3)} kWh</strong><span>Per 1.5 kW trailer · ${allBattery} min on battery</span></div><div><strong>${storm ? usd(profileHours(s) * 85) : '$510'}</strong><span>One-time profile labor${storm ? ` · ${profileHours(s).toFixed(1)} hours` : ' · example for 300 devices'}</span></div></div>
+      ${rows ? `<p class="fine">Radio-node state just before the assumed release. Mark a mast’s alternate storm backhaul in Map only after testing it. Enter 0 enrollments to exclude the optional profile labor.</p><div class="table-scroll"><table><thead><tr><th>Node</th><th>Battery runtime</th><th>Pre-release status</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    </section><section class="storm-card"><h3>Pitch slide</h3><p class="fine">Edit the team response through Present → Edit brief. This slide summarizes the organizer event and response.</p><div id="storm-embedded-slide">${stormPitchMarkup(s, { standalone: true })}</div></section>`;
+}
+
+function printStormSlide() {
+  const panel = byId('storm-print');
+  panel.innerHTML = stormPitchMarkup(current(), { standalone: true });
+  document.body.classList.add('storm-printing');
+  window.print();
+}
+
+window.addEventListener('afterprint', () => document.body.classList.remove('storm-printing'));
 
 workspace = loadWorkspace();
 elapsed = current().minute ?? 0;
