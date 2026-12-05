@@ -788,7 +788,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
   </header>
   <main>
     <section class="scenario-bar" aria-label="Scenario controls">
-      <div class="scenario-select"><label for="scenario">Scenario</label><select id="scenario"></select><button id="fork" type="button">Duplicate</button><button id="new-scenario" type="button">New from baseline</button></div>
+      <div class="scenario-select"><label for="scenario">Scenario</label><select id="scenario"></select><button id="open-team-plan" type="button" class="primary">Team plan</button><button id="fork" type="button">Duplicate</button><button id="new-scenario" type="button">New from baseline</button></div>
       <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="coverage" type="button">Coverage</button><button data-tab="storm" type="button">Surprise</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="sources" type="button">Sources</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
     </section>
     <div id="metrics" class="metrics" aria-label="Scenario metrics"></div>
@@ -1397,7 +1397,7 @@ function validWorkspace(candidate) {
   const uniqueIds = items => new Set(items.map(item => item.id)).size === items.length;
   return candidate?.version === 1 && validEvidence(candidate.evidence) && validCarrierLayers(candidate.carrierLayers) && Array.isArray(candidate.scenarios) && candidate.scenarios.length > 0 && candidate.scenarios.length <= 80 && candidate.scenarios.every(s =>
     s && text(s.id) && text(s.name) && text(s.note) && within(s.budget, 0, 10000000) && within(s.games, 1, 50) && within(s.vehicles, 0, 10000) && within(s.duration, 1, 240) && within(s.minute ?? 0, 0, s.duration) && within(s.drillAt ?? 0, 0, 240) && (s.drill === undefined || typeof s.drill === 'boolean') && validStorm(s) && validPitch(s.pitch) && within(s.labor ?? 0, 0, 10000) && optionalCount(s.attempts) && optionalCount(s.failed) &&
-    Array.isArray(s.assets) && s.assets.length <= 250 && s.assets.every(a => point(a) && [a.id, a.name, a.kind, a.note, a.product].every(text) && within(a.radius, 0, 12000) && within(a.height, 0, 300) && within(a.sweep, 1, 360) && within(a.bearing, 0, 359) && typeof a.online === 'boolean' && typeof a.lowered === 'boolean' && (a.studyLoss === undefined || a.studyLoss === '' || within(a.studyLoss, 0, 60)) && (a.stormBackhaul === undefined || typeof a.stormBackhaul === 'boolean') && validPower(a.power)) && uniqueIds(s.assets) &&
+    Array.isArray(s.assets) && s.assets.length <= 250 && s.assets.every(a => point(a) && [a.id, a.name, a.kind, a.note, a.product].every(text) && within(a.radius, 0, 12000) && within(a.height, 0, 300) && within(a.sweep, 1, 360) && within(a.bearing, 0, 359) && typeof a.online === 'boolean' && typeof a.lowered === 'boolean' && (a.mimoSectors === undefined || (['baseline', 'trailer'].includes(a.kind) && Number.isInteger(a.mimoSectors) && within(a.mimoSectors, 0, 3))) && (a.studyLoss === undefined || a.studyLoss === '' || within(a.studyLoss, 0, 60)) && (a.stormBackhaul === undefined || typeof a.stormBackhaul === 'boolean') && validPower(a.power)) && uniqueIds(s.assets) &&
     Array.isArray(s.routes) && s.routes.length <= 50 && s.routes.every(r => r && text(r.id) && text(r.name) && typeof r.enabled === 'boolean' && Array.isArray(r.points) && r.points.length <= 100 && r.points.every(point)) && uniqueIds(s.routes) &&
     s.quantities && typeof s.quantities === 'object' && !Array.isArray(s.quantities) && Object.values(s.quantities).every(q => within(q, 0, 100000)) &&
     Array.isArray(s.custom) && s.custom.length <= 100 && s.custom.every(q => q && [q.id, q.name, q.url, q.description].every(text) && [q.upfront, q.monthly, q.perGame].every(cost => cost === null || within(cost, 0, 10000000)) && typeof q.combustion === 'boolean') && uniqueIds(s.custom)
@@ -1493,6 +1493,7 @@ function budget(s) {
   const mapped = new Map();
   for (const asset of s.assets) {
     if (asset.product) mapped.set(asset.product, (mapped.get(asset.product) ?? 0) + 1);
+    if (asset.mimoSectors) mapped.set('mimo-upgrade', (mapped.get('mimo-upgrade') ?? 0) + asset.mimoSectors);
     if (['marker', 'public-study'].includes(asset.kind)) continue;
     const packs = towerSettings(asset).packs;
     if (packs) mapped.set('battery-pack', (mapped.get('battery-pack') ?? 0) + packs);
@@ -1576,6 +1577,7 @@ function showEditor() {
     ${field('East offset (m)', 'a-x', asset.x, { type: 'number' })}${field('South offset (m)', 'a-y', asset.y, { type: 'number' })}
     ${asset.kind === 'public-study' ? `${field('Assumed empty-stadium radius (m)', 'a-radius', asset.radius, { type: 'number', min: 0, max: 12000 })}${field('Assumed full-stadium added loss (dB)', 'a-studyLoss', asset.studyLoss ?? '', { type: 'number', min: 0, max: 60, step: 'any' })}<p class="fine field full">Study overlay only. Radius 0 leaves the range unreported. Add a source or assumption in the notes.</p>` : asset.kind !== 'marker' ? `${field('Radius (m)', 'a-radius', asset.radius, { type: 'number', min: 0, max: 12000 })}${field('Mast height (m)', 'a-height', asset.height, { type: 'number', min: 0, max: 300, step: 'any' })}
     ${field('Bearing (° from north)', 'a-bearing', asset.bearing, { type: 'number', min: 0, max: 359 })}${field('Arc width (°)', 'a-sweep', asset.sweep, { type: 'number', min: 1, max: 360 })}
+    ${['baseline', 'trailer'].includes(asset.kind) ? `${field('4×4 MIMO sectors ($6,000 each)', 'a-mimoSectors', asset.mimoSectors ?? 0, { type: 'number', min: 0, max: 3, full: true })}${asset.mimoSectors ? '<p class="fine field full">Compatible devices: about 67.5 / 11.7 Mbps down / up per upgraded sector, using the packet’s loaded baseline. Range stays a separate field-test question.</p>' : ''}` : ''}
     <label class="check field full"><input type="checkbox" id="a-online"${on(asset.online)}> Radio and backhaul ready</label>
     ${s.storm && asset.height > 10 && ['baseline', 'trailer'].includes(asset.kind) ? `<label class="check field full"><input type="checkbox" id="a-stormBackhaul"${on(asset.stormBackhaul)}> Backhaul tested with mast lowered</label>` : ''}
     ${asset.kind === 'baseline' ? `<label class="check field full"><input type="checkbox" id="a-lowered"${on(asset.lowered)}> Lower to 3 m (radius up to 200 m)</label>` : `<label class="field full">Linked cost item<select id="a-product">${choice('', 'Select a cost item', asset.product)}${[...catalog, ...s.custom].map(item => choice(item.id, item.name, asset.product)).join('')}</select></label>`}` : ''}
@@ -2230,7 +2232,7 @@ function scheduleFieldRefresh() {
   }, 240);
 }
 
-const assetFields = { name: 'name', x: 'x', y: 'y', radius: 'radius', height: 'height', bearing: 'bearing', sweep: 'sweep', note: 'note', lowered: 'lowered', online: 'online', product: 'product', stormBackhaul: 'stormBackhaul', studyLoss: 'studyLoss' };
+const assetFields = { name: 'name', x: 'x', y: 'y', radius: 'radius', height: 'height', bearing: 'bearing', sweep: 'sweep', note: 'note', lowered: 'lowered', online: 'online', product: 'product', stormBackhaul: 'stormBackhaul', studyLoss: 'studyLoss', mimoSectors: 'mimoSectors' };
 const settingsFields = { name: 'name', budget: 'budget', games: 'games', vehicles: 'vehicles', duration: 'duration', note: 'note', attempts: 'attempts', failed: 'failed', labor: 'labor' };
 
 function readField(input) {
@@ -2299,6 +2301,7 @@ document.addEventListener('click', event => {
   }
   switch (button.id) {
     case 'fit': fit(); return;
+    case 'open-team-plan': openTeamPlan(); return;
     case 'tower-study-open': byId('tower-study').open = true; showTowerStudy(); byId('tower-study').scrollIntoView({ block: 'nearest' }); return;
     case 'tower-study-place': setMode({ type: 'asset', kind: 'public-study' }); canvas.scrollIntoView({ block: 'nearest' }); return;
     case 'jump-carriers': coverageSection = 'roads'; setTab('coverage'); byId('carrier-context').focus(); return;
@@ -4019,6 +4022,42 @@ document.addEventListener('click', event => {
 window.addEventListener('hashchange', () => {
   if (location.hash.startsWith('#source-')) openSource(location.hash.slice(8));
 });
+
+const teamPlanId = 'aseel-team-m4-t2-v1';
+
+function openTeamPlan() {
+  let plan = workspace.scenarios.find(item => item.id === teamPlanId);
+  if (!plan) {
+    if (workspace.scenarios.length >= 80) return;
+    plan = baseline('Team plan · M4 + T2');
+    plan.id = teamPlanId;
+    plan.quantities['vehicle-router'] = 14;
+    plan.quantities['location-app'] = 300;
+    plan.labor = 4;
+    plan.note = 'Install roof antennas and priority-SIM LTE routers in all 14 vehicles. Budget location sharing for 300 responder devices as an editable planning count. Operate four trailer batteries during the modeled shift and verify full charge and loaded transfer before gates open. One technician-hour per trailer per game is a planning allowance. Assign paired staging posts at the two crash junctions and an outer egress point, with staffing and dispatch approval. The two CBRS cells are placed as proposed sites. Verify temporary siting, power, CBRS access, and backhaul before enabling them.';
+    for (const tower of plan.assets) {
+      tower.power = { mode: 'battery', packs: 1, charge: 100, usable: 80 };
+      tower.mimoSectors = tower.id === 'T3' ? 1 : 0;
+    }
+    for (const id of ['fox', 'university']) {
+      const point = geography.waypoints.find(item => item.id === id);
+      const site = id === 'fox' ? 'Fox Hollow' : 'University Dr';
+      plan.assets.push({ ...assetTemplate('outdoor', point.x, point.y), name: `${site} small cell`, online: false, note: 'Illustrative location. Budget includes the packet’s 6 m tripod and 10-hour radio battery. Site permission, live core backhaul, and power for backhaul equipment remain to be confirmed and priced.' });
+      plan.assets.push({ ...assetTemplate('marker', point.x + 130, point.y + 155), name: `${site} staging post`, note: 'Illustrative police staging point near the reported crash junction. Confirm an approved location, staffing and dispatch coverage.' });
+    }
+    const outer = bundledCarrierData.samples.find(item => item.name.startsWith('Fox Hill Rd'));
+    if (outer) plan.assets.push({ ...assetTemplate('marker', outer.x, outer.y), name: 'Outer north staging post', note: 'Illustrative staging near the ~3.9 km Fox Hill Road carrier test point. Confirm traffic plan, safe pull-off, staffing and link to dispatch.' });
+    plan.pitch = {
+      title: 'Keep the egress fleet connected',
+      decision: 'Equip all 14 emergency vehicles with roof antennas and priority LTE. Share locations with dispatch. Put quiet backup and targeted small cells where the team can verify the greatest benefit.',
+      validation: 'Drive both crash junctions and the outer route under game-day conditions. Test PTT in both directions and verify location pins. Check charged battery runtime and small-cell backhaul. Measure response time with the proposed staging plan.',
+    };
+    workspace.scenarios.push(plan);
+  }
+  switchTo(plan.id);
+  setTab('map');
+  fit();
+}
 
 workspace = loadWorkspace();
 elapsed = current().minute ?? 0;
