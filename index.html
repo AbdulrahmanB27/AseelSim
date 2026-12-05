@@ -378,6 +378,12 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
 .carrier-samples button { font-size: .78rem; }
 .carrier-sample-key { display: inline-grid; place-items: center; border: 1px solid #b48b33; border-radius: 50%; color: #493706; background: #fbefcc; min-width: 1.15rem; height: 1.15rem; font-size: .70rem; margin-right: .16rem; vertical-align: .02rem; }
 .carrier-outdoors { background: #faf0d6; color: #65470d; font-weight: 630; }
+.carrier-cell-signal { display: block; font-size: .93rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.carrier-cell-environment { display: block; font-size: .75rem; }
+.carrier-data-strip { margin-block: .65rem; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .4rem .9rem; padding: .65rem; background: #f0f5fc; border: 1px solid #dce6f4; border-radius: 5px; }
+.carrier-data-strip dt { font-size: .72rem; color: var(--muted); }
+.carrier-data-strip dd { margin: .06rem 0 0; font-size: .88rem; font-weight: 640; }
+.carrier-samples caption { text-align: left; padding: .42rem 0; }
 .carrier-selected { margin: .7rem 0; border-left: 3px solid #a97d28; background: #faf7ef; padding: .4rem .65rem .6rem; }
 .carrier-selected table, .carrier-samples table { font-size: .80rem; }
 .carrier-selected td, .carrier-selected th, .carrier-samples td, .carrier-samples th { padding: .36rem .55rem; }
@@ -386,6 +392,258 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
 .carrier-import .panel-actions.full { grid-column: 1 / -1; }
 .carrier-import input[type=file] { min-width: 0; max-width: 100%; }
 @media (max-width: 480px) { .carrier-toolbar > label { flex: 1 1 100%; } }
+@media (max-width: 560px) { .carrier-data-strip { grid-template-columns: minmax(0,1fr); } }
+
+.coverage-intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: .95rem 2rem; background: #172a44; color: #f4f7fc; border-radius: 10px; padding: clamp(1.1rem, 2.8vw, 2.3rem); }
+.coverage-intro h2 { margin: 0 0 .35rem; font-size: clamp(1.65rem, 3.9vw, 2.95rem); line-height: 1.05; font-weight: 700; letter-spacing: -.05em; }
+.coverage-intro p { max-width: 56ch; color: #d1ddef; font-size: .91rem; }
+.coverage-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; }
+.coverage-quick > div { padding-left: .68rem; border-left: 2px solid #639bcc; }
+.coverage-quick dt { color: #c0cfdf; font-size: .74rem; }
+.coverage-quick dd { margin: .1rem 0 0; font-variant-numeric: tabular-nums; font-size: clamp(.94rem, 1.5vw, 1.22rem); font-weight: 660; }
+.coverage-section-nav { margin: .65rem 0 .85rem; padding: .32rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; background: #e6edf6; border: 1px solid #d9e2ee; border-radius: 7px; }
+.coverage-section-nav button { border-color: transparent; text-align: left; white-space: normal; display: grid; gap: .13rem; align-content: start; background: transparent; padding: .53rem .64rem; }
+.coverage-section-nav button span { font-size: .75rem; font-weight: 450; color: #506783; }
+.coverage-section-nav button.current { color: #143765; background: #fff; border-color: #cbd9ec; box-shadow: 0 1px 2px #28416515; }
+.coverage-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .78rem; }
+.coverage-block, #coverage-view #coverage-context, #coverage-view #carrier-context { padding: clamp(.8rem, 1.6vw, 1.25rem); background: white; border: 1px solid #dce4ee; border-radius: 8px; }
+.coverage-block-head { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .4rem .8rem; margin-bottom: .56rem; }
+.coverage-block-head h3 { font-size: 1.12rem; letter-spacing: -.021em; }
+.coverage-block-head p { font-size: .82rem; color: #4e6076; margin-top: .12rem; }
+.coverage-block > .fine { margin-bottom: .58rem; }
+.coverage-road-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .7rem 0; border-block: 1px solid #dce4ee; }
+.coverage-road-grid > div { padding: .7rem .65rem; border-right: 1px solid #dce4ee; }
+.coverage-road-grid > div:first-child { padding-left: 0; }
+.coverage-road-grid > div:last-child { border-right: 0; }
+.coverage-road-grid strong { display: block; color: #1c5188; font-weight: 680; font-size: 1.39rem; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.coverage-road-grid span { color: #475d79; font-size: .79rem; }
+.coverage-map-key { background: #a87c1f; }
+.coverage-sample-key { border-radius: 50%; background: #e8bb58; }
+@media (max-width: 820px) {
+  .coverage-intro { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .coverage-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 530px) {
+  .coverage-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coverage-section-nav button { padding: .44rem .35rem; font-size: .78rem; }
+  .coverage-section-nav button span { display: none; }
+  .coverage-road-grid strong { font-size: 1.14rem; }
+  .coverage-road-grid span { font-size: .72rem; }
+}
+
+.stadium-survey {
+  --survey-ink: #172a44;
+  --survey-blue: #2466a0;
+  --survey-teal: #08796f;
+  --survey-line: #dce5ef;
+  --survey-muted: #4e6076;
+  color: var(--survey-ink);
+  min-width: 0;
+}
+.stadium-survey-heading, .stadium-survey-zone-heading {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .75rem;
+  justify-content: space-between;
+}
+.stadium-survey-heading { margin-bottom: .92rem; }
+.stadium-survey-heading h2 { font-size: clamp(1.25rem, 2.25vw, 1.65rem); }
+.stadium-survey-heading p { color: var(--survey-muted); font-size: .9rem; margin-top: .16rem; }
+.stadium-survey-source { border: 1px solid var(--survey-line); border-radius: 6px; color: var(--survey-muted); font-size: .76rem; padding: .32rem .52rem; }
+.stadium-survey-layout { display: grid; gap: .85rem; grid-template-columns: minmax(290px, 1.3fr) minmax(260px, 1fr); }
+.stadium-survey-figure { margin: 0; min-width: 0; }
+.stadium-survey-figure figcaption, .stadium-survey-footnote { color: var(--survey-muted); font-size: .76rem; line-height: 1.5; margin-top: .42rem; }
+.stadium-survey-diagram {
+  aspect-ratio: 1.8;
+  width: 100%;
+  background-color: #eff5fa;
+  background-image: linear-gradient(#2466a00d 1px, transparent 1px), linear-gradient(90deg, #2466a00d 1px, transparent 1px);
+  background-size: 23px 23px;
+  border: 1px solid #d5e3f0;
+  border-radius: 14px;
+  isolation: isolate;
+  min-height: 234px;
+  overflow: hidden;
+  position: relative;
+}
+.stadium-survey-diagram .stadium-survey-region {
+  background: #f9fcff;
+  border: 1px solid #9fb9d3;
+  border-radius: 5px;
+  color: var(--survey-ink);
+  font-size: .77rem;
+  line-height: 1.15;
+  padding: .38rem .53rem;
+  position: absolute;
+  z-index: 3;
+}
+.stadium-survey-diagram .stadium-survey-region:hover { border-color: var(--survey-blue); }
+.stadium-survey-diagram .stadium-survey-region[aria-pressed='true'] {
+  background: #1d5b8f;
+  border-color: #1d5b8f;
+  color: white;
+}
+.stadium-survey-diagram .stadium-survey-region:focus-visible { outline: 2px solid #172a44; outline-offset: 3px; }
+.stadium-survey-shape {
+  background: var(--shape-bg);
+  border: 1px solid #a4bfd6;
+  border-radius: 46% / 36%;
+  pointer-events: none;
+  position: absolute;
+}
+.stadium-survey-shape-lots { --shape-bg: #eef7fc; border-radius: 8px; border-style: dashed; inset: 10% 5% 16%; }
+.stadium-survey-shape-upper { --shape-bg: #d8e8f5; inset: 24% 10% 20%; }
+.stadium-survey-shape-lower { --shape-bg: #b9d2e8; inset: 38% 20% 27%; }
+.stadium-survey-diagram[data-selected-area='lots'] .stadium-survey-shape-lots,
+.stadium-survey-diagram[data-selected-area='upper'] .stadium-survey-shape-upper,
+.stadium-survey-diagram[data-selected-area='lower'] .stadium-survey-shape-lower {
+  border-color: #2c6da6;
+  box-shadow: inset 0 0 0 2px #2c6da6;
+}
+.stadium-survey-diagram .stadium-survey-region-lots { left: 7%; top: 12%; }
+.stadium-survey-diagram .stadium-survey-region-upper { left: 50%; top: 25%; transform: translateX(-50%); }
+.stadium-survey-diagram .stadium-survey-region-lower { left: 50%; top: 39%; transform: translateX(-50%); }
+.stadium-survey-field {
+  background: repeating-linear-gradient(90deg, #ecf8f059 0 1px, transparent 1px 14px), #357b6c;
+  border: 2px solid #e0f1e8;
+  border-radius: 4px;
+  inset: 53% 33% 35%;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+.stadium-survey-diagram .stadium-survey-region-tunnels {
+  bottom: 5%;
+  right: 9%;
+}
+.stadium-survey-diagram .stadium-survey-region-roads {
+  border-style: dashed;
+  right: 8%;
+  top: 12%;
+}
+.stadium-survey-detail { align-self: start; background: #fff; border: 1px solid var(--survey-line); border-radius: 12px; min-width: 0; padding: .82rem .9rem; }
+.stadium-survey-zone-heading h3 { font-size: 1.08rem; }
+.stadium-survey-status { background: #edf1f7; border-radius: 4px; color: #4e6076; display: inline-block; font-size: .72rem; font-weight: 650; line-height: 1.3; padding: .18rem .35rem; }
+.stadium-survey-status[data-tone='above'] { background: #d9eee9; color: #075c53; }
+.stadium-survey-status[data-tone='edge'] { background: #fff2d9; color: #82520c; }
+.stadium-survey-status[data-tone='below'] { background: #f8e7da; color: #90481e; }
+.stadium-survey-readouts { border-block: 1px solid var(--survey-line); display: grid; gap: .3rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .68rem 0 .55rem; padding: .55rem 0; }
+.stadium-survey-readouts dt { color: var(--survey-muted); font-size: .76rem; }
+.stadium-survey-readouts dd { font-size: clamp(.87rem, 1.6vw, 1.25rem); font-variant-numeric: tabular-nums; font-weight: 680; letter-spacing: -.04em; line-height: 1.2; margin: .13rem 0 0; overflow-wrap: anywhere; }
+.stadium-survey-label-line, .stadium-survey-axis { color: var(--survey-muted); display: flex; font-size: .71rem; justify-content: space-between; }
+.stadium-survey-label-line { margin-bottom: .31rem; }
+.stadium-survey-track { background: #edf2f8; border-radius: 5px; height: .46rem; position: relative; }
+.stadium-survey-track::before { border-left: 2px dashed #8d541e; content: ''; inset: -.21rem auto -.21rem var(--guide); position: absolute; }
+.stadium-survey-dot { border: 2px solid #fff; border-radius: 50%; height: .8rem; left: var(--at); position: absolute; top: 50%; transform: translate(-50%, -50%); width: .8rem; }
+.stadium-survey-dot-empty { background: var(--survey-teal); }
+.stadium-survey-dot-full { background: var(--survey-blue); }
+.stadium-survey-range { background: var(--survey-teal); border-radius: 3px; inset: 1px calc(100% - var(--end)) 1px var(--start); position: absolute; }
+.stadium-survey-axis { margin-top: .27rem; }
+.stadium-survey-legend { color: var(--survey-muted); display: flex; flex-wrap: wrap; font-size: .7rem; gap: .68rem; margin-top: .25rem; }
+.stadium-survey-legend span::before { background: var(--survey-teal); border-radius: 50%; content: ''; display: inline-block; height: .41rem; margin-right: .25rem; vertical-align: .08rem; width: .41rem; }
+.stadium-survey-legend span:nth-child(2)::before { background: var(--survey-blue); }
+.stadium-survey-impact, .stadium-survey-context { font-size: .8rem; line-height: 1.42; margin-top: .47rem; }
+.stadium-survey-impact { font-weight: 610; }
+.stadium-survey-context { color: var(--survey-muted); }
+.stadium-survey-table { border: 1px solid var(--survey-line); border-radius: 10px; margin-top: .85rem; overflow: auto; }
+.stadium-survey-table table { border-collapse: collapse; color: var(--survey-ink); font-size: .83rem; min-width: 715px; text-align: left; width: 100%; }
+.stadium-survey-table :is(th, td) { border-bottom: 1px solid var(--survey-line); padding: .46rem .57rem; }
+.stadium-survey-table thead th { background: #edf4fa; font-size: .74rem; white-space: nowrap; }
+.stadium-survey-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.stadium-survey-table tbody td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stadium-survey-row-active { background: #eaf4fc; }
+.stadium-survey-row-active th { box-shadow: inset 3px 0 0 var(--survey-blue); }
+@media (max-width: 740px) {
+  .stadium-survey-layout { grid-template-columns: minmax(0, 1fr); }
+  .stadium-survey-detail { padding-inline: .75rem; }
+  .stadium-survey-readouts dd { font-size: clamp(.86rem, 3.4vw, 1.18rem); }
+}
+
+.rf-board {
+  --rf-ink: #172a44;
+  --rf-muted: #475e76;
+  --rf-rule: #d7e4ee;
+  --rf-blue: #2466a0;
+  --rf-teal: #08796f;
+  color: var(--rf-ink);
+  font-variant-numeric: tabular-nums;
+}
+.rf-board .rf-heading { margin: 0 0 .9rem; }
+.rf-board .rf-heading h2 { font-size: clamp(1.38rem, 3vw, 1.75rem); }
+.rf-board .rf-heading p, .rf-board .rf-caption { color: var(--rf-muted); font-size: .85rem; margin: .25rem 0; }
+.rf-board h3 { font-size: 1.08rem; letter-spacing: -.015em; }
+.rf-board .rf-spectrum {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: .9rem 1.35rem;
+  padding: clamp(1rem, 2.6vw, 1.55rem);
+  border: 1px solid #cbdceb;
+  border-radius: .85rem;
+  background: linear-gradient(118deg, #ecf5fc, #f7fbfd);
+  min-width: 0;
+}
+.rf-spectrum-lead > span { display: block; font-weight: 700; font-size: .81rem; color: #2d597a; }
+.rf-spectrum-lead > strong { display: block; font-size: clamp(1.73rem, 4.65vw, 3.15rem); letter-spacing: -.048em; line-height: 1.1; }
+.rf-spectrum-lead strong small { font-size: .48em; letter-spacing: -.01em; font-weight: 650; }
+.rf-spectrum-lead p { margin: .4rem 0 0; max-width: 45ch; font-size: .82rem; color: var(--rf-muted); }
+.rf-channel-facts, .rf-measurements { display: grid; }
+.rf-channel-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.rf-channel-facts > div { border-left: 2px solid #8abdd2; padding-left: .55rem; }
+.rf-channel-facts strong { display: block; font-size: clamp(.95rem, 1.8vw, 1.25rem); white-space: nowrap; }
+.rf-channel-facts span, .rf-measurements span, .rf-measurements small { display: block; }
+.rf-channel-facts span { color: var(--rf-muted); font-size: .77rem; }
+.rf-measurements {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin: .75rem 0;
+  border: 1px solid var(--rf-rule);
+  border-radius: .72rem;
+  background: var(--rf-rule);
+}
+.rf-measurements > div { background: #fff; padding: .7rem .85rem; }
+.rf-measurements strong { display: block; font-size: clamp(.94rem, 1.9vw, 1.27rem); letter-spacing: -.023em; }
+.rf-measurements span { color: var(--rf-muted); font-size: .79rem; margin-top: .12rem; font-weight: 650; }
+.rf-measurements small { color: var(--rf-muted); font-size: .72rem; }
+.rf-board .rf-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.rf-board .rf-card { border: 1px solid var(--rf-rule); background: #fff; border-radius: .72rem; min-width: 0; padding: .9rem 1rem; margin: 0; }
+.rf-board .rf-trailers, .rf-board .rf-ranges { list-style: none; margin: .62rem 0; padding: 0; }
+.rf-trailers li { display: grid; grid-template-columns: 2.15rem minmax(0, 1fr) auto; align-items: center; gap: .3rem .48rem; padding-block: .38rem; border-bottom: 1px solid #e8eff5; font-size: .82rem; }
+.rf-trailers li > b { border-radius: .35rem; padding: .09rem .25rem; background: #e6f0f9; color: #245682; text-align: center; }
+.rf-sector-count { display: flex; align-items: center; gap: .15rem; color: var(--rf-muted); font-size: .73rem; white-space: nowrap; }
+.rf-sector-count i { width: .24rem; height: .6rem; border-radius: 2px; background: #72a7cf; }
+.rf-sector-count i:last-of-type { margin-right: .2rem; }
+.rf-ranges li + li { margin-top: .4rem; }
+.rf-ranges li > div:first-child { display: flex; justify-content: space-between; gap: .35rem; font-size: .82rem; }
+.rf-ranges li strong { white-space: nowrap; }
+.rf-ranges li small { color: var(--rf-muted); font-size: .7rem; display: block; }
+.rf-range-track { height: .32rem; background: #e8eff5; overflow: hidden; border-radius: 1rem; margin: .15rem 0 .08rem; }
+.rf-range-track i { display: block; height: 100%; background: #459aaf; border-radius: inherit; }
+.rf-board .rf-note { font-size: .79rem; padding: .48rem .55rem; background: #f1f7fb; border-radius: .4rem; color: #304b64; margin: .62rem 0 0; }
+.rf-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .42rem; border: 0; padding: 0; margin: .58rem 0 0; min-width: 0; }
+.rf-inputs legend { padding: 0; color: var(--rf-muted); font-size: .74rem; margin-bottom: .25rem; }
+.rf-inputs label, .rf-choice { display: flex; flex-direction: column; color: #304b64; font-size: .78rem; font-weight: 650; }
+.rf-inputs small { color: var(--rf-muted); font-weight: 400; font-size: .72rem; }
+.rf-inputs input, .rf-choice select { width: 100%; margin-top: .2rem; }
+.rf-choice { margin-top: .48rem; }
+.rf-result { margin-top: .6rem; border-radius: .45rem; padding: .42rem .55rem; background: #eaf6f3; color: #0b665c; }
+.rf-result > strong, .rf-result > small { display: block; }
+.rf-result meter { display: block; width: 100%; height: .62rem; margin-block: .09rem; }
+.rf-result meter::-webkit-meter-optimum-value { background: #138b79; }
+.rf-result.rf-overloaded { background: #fcf0e2; color: #824b00; }
+.rf-result.rf-overloaded meter::-webkit-meter-optimum-value { background: #b26719; }
+.rf-paths { margin: .6rem 0 0; }
+.rf-paths > div { padding: .43rem 0; border-bottom: 1px solid #e8eff5; }
+.rf-paths dt { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .16rem .55rem; font-size: .84rem; }
+.rf-paths dt > strong { color: var(--rf-blue); white-space: nowrap; }
+.rf-paths dd { margin: .05rem 0 0; color: var(--rf-muted); font-size: .76rem; }
+.rf-board .rf-units { margin: 0; color: var(--rf-muted); font-size: .77rem; }
+@media (max-width: 680px) {
+  .rf-board .rf-spectrum, .rf-board .rf-layout { grid-template-columns: minmax(0, 1fr); }
+  .rf-measurements { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -396,19 +654,17 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
   <main>
     <section class="scenario-bar" aria-label="Scenario controls">
       <div class="scenario-select"><label for="scenario">Scenario</label><select id="scenario"></select><button id="fork" type="button">Duplicate</button><button id="new-scenario" type="button">New from baseline</button></div>
-      <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
+      <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="coverage" type="button">Coverage</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
     </section>
     <div id="metrics" class="metrics" aria-label="Scenario metrics"></div>
     <section id="map-view" class="view map-workspace" aria-label="Egress map and map editor">
       <div class="map-panel">
         <div class="map-toolbar"><div><h2>Deployment map</h2><p id="map-mode">Drag a marker to reposition it.</p></div><div class="map-tools"><button id="fit" type="button" title="Fit map">Fit</button><button id="junctions" type="button">Junctions</button><button id="jump-carriers" type="button">Carrier maps</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="map-png" type="button">Save PNG</button></div></div>
         <div class="map-frame"><canvas id="map-canvas" tabindex="0" aria-label="Illustrative coverage map. In placement mode, press Enter here to place at map center."></canvas></div>
-        <div class="map-legend"><span><i class="key owned"></i>Baseline</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Private footprint</span><span><i class="line gap"></i>Outside footprint</span><label class="check"><input id="show-rings" type="checkbox" checked> Footprints</label></div>
+        <div class="map-legend"><span><i class="key owned"></i>Baseline</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Private footprint</span><span><i class="line gap"></i>Outside footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>FCC sample locations</span><label class="check"><input id="show-rings" type="checkbox" checked> Footprints</label></div>
         <div class="power-strip"><label class="check"><input id="battery-drill" type="checkbox"> Battery-only drill</label><label class="check" for="drill-at">Start minute <input id="drill-at" type="number" min="0" max="240" step="any" value="0"></label><span id="power-summary"></span><button id="open-power" type="button">Edit tower power</button></div>
         <div class="timeline"><button id="play" type="button">Play</button><label for="elapsed">Egress minute <strong id="elapsed-text">0 / 45</strong></label><input id="elapsed" type="range" value="0" min="0" step="0.25" max="45"><span id="timeline-status"></span></div>
         <p class="map-caption" id="map-caption"></p>
-        <div id="coverage-context"></div>
-        <div id="carrier-context" tabindex="-1"></div>
         <div id="road-distance-context"></div>
       </div>
       <aside class="editor" aria-label="Map controls">
@@ -417,6 +673,33 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
         <details open><summary>Routes <span id="route-count"></span></summary><div class="details-body" id="route-fields"></div></details>
         <details><summary>Scenario settings</summary><div class="details-body" id="scenario-fields"></div></details>
       </aside>
+    </section>
+    <section id="coverage-view" class="view" aria-label="Coverage and radio data" hidden>
+      <header class="coverage-intro">
+        <div><h2>Coverage &amp; radio</h2><p>Compare the stadium signal survey, trailer radio specs, and public LTE along the egress roads.</p></div>
+        <dl class="coverage-quick"><div><dt>Private CBRS frequency band</dt><dd>3550–3700 MHz</dd></div><div><dt>LTE channel width per sector</dt><dd>20 MHz</dd></div><div><dt>Approximate weak-signal threshold</dt><dd>−110 dBm</dd></div><div><dt>Approximate low-SINR threshold</dt><dd>3 dB</dd></div></dl>
+      </header>
+      <nav id="coverage-sections" class="coverage-section-nav" aria-label="Coverage sections">
+        <button data-coverage-section="stadium" type="button" aria-controls="coverage-stadium">Stadium &amp; lots<span>Empty and full venue survey</span></button>
+        <button data-coverage-section="radio" type="button" aria-controls="coverage-radio">Trailer radio specs<span>Frequency, sectors and capacity</span></button>
+        <button data-coverage-section="roads" type="button" aria-controls="coverage-roads">Roads &amp; carriers<span>Egress results and carrier models</span></button>
+      </nav>
+      <section id="coverage-stadium" class="coverage-section" aria-label="Stadium and lots">
+        <div id="stadium-survey"></div>
+        <div id="coverage-context"></div>
+      </section>
+      <section id="coverage-radio" class="coverage-section" aria-label="Trailer radio specs" hidden>
+        <div id="radio-specs"></div>
+        <div id="coverage-deployment" class="coverage-block"></div>
+      </section>
+      <section id="coverage-roads" class="coverage-section" aria-label="Roads and carriers" hidden>
+        <div class="coverage-block">
+          <div class="coverage-block-head"><div><h3>Egress measurements</h3><p>Private LTE signal and public-priority calls · Packet pp. 5–6</p></div></div>
+          <div class="coverage-road-grid"><div><strong>−125 to −108 dBm</strong><span>Private signal · empty stadium · roads 1–4 km out</span></div><div><strong>92%</strong><span>Public-priority voice success · lots and roads within 1 km</span></div><div><strong>81%</strong><span>Public-priority voice success · roads 1–4 km out</span></div></div>
+          <p class="fine">Data B does not report full-stadium private road signal or SINR. Data E’s public-priority call figures were measured during a full game, and include a separate uplink cap of about 1 Mbps per device.</p>
+        </div>
+        <div id="carrier-context" tabindex="-1"></div>
+      </section>
     </section>
     <section id="compare-view" class="view content-view" hidden></section>
     <section id="cost-view" class="view content-view" hidden></section>
@@ -698,7 +981,15 @@ window.ASEEL_CARRIER_DATA = {
   "asOf": "December 31, 2025",
   "source": "FCC BDC coverage summarized by Esri Living Atlas",
   "url": "https://www.arcgis.com/home/item.html?id=84cb5f340ab94f428d537cfbdca20746",
-  "detail": "Sampled H3 resolution-8 map cells. Carrier-reported modeled 4G LTE broadband at 5 Mbps down / 1 Mbps up. A point marks the sampled cell, and reported environment describes the cell summary. Treat these as leads for actual in-vehicle checks during egress.",
+  "technology": "4G LTE",
+  "downMbps": 5,
+  "upMbps": 1,
+  "frequencyMHz": null,
+  "signalMetric": "RSRP",
+  "signalEnvironment": "outdoor-stationary",
+  "signalDefinition": "Modeled minimum RSRP for an outdoor stationary receiver, summarized by H3 cell. The environment classification separately indicates modeled in-vehicle or outdoor-only service.",
+  "signalSpecUrl": "https://help.bdc.fcc.gov/hc/en-us/articles/6047425308187-Formatting-Mobile-Broadband-Availability-Coverage-Maps",
+  "detail": "Sampled H3 resolution-8 map cells. Carrier-reported modeled 4G LTE broadband at 5 Mbps down / 1 Mbps up. Each point marks a sampled cell. The dataset provides modeled minimum outdoor signal and a separate coverage environment classification.",
   "samples": [
     {
       "name": "Beaver Stadium",
@@ -710,6 +1001,23 @@ window.ASEEL_CARRIER_DATA = {
         "AT&T · in vehicle",
         "T-Mobile · in vehicle",
         "Verizon · in vehicle"
+      ],
+      "carriers": [
+        {
+          "name": "AT&T",
+          "environment": "in-vehicle",
+          "minSignalDbm": -100.0
+        },
+        {
+          "name": "T-Mobile",
+          "environment": "in-vehicle",
+          "minSignalDbm": -90.0
+        },
+        {
+          "name": "Verizon",
+          "environment": "in-vehicle",
+          "minSignalDbm": -80.0
+        }
       ]
     },
     {
@@ -722,6 +1030,23 @@ window.ASEEL_CARRIER_DATA = {
         "AT&T · in vehicle",
         "T-Mobile · in vehicle",
         "Verizon · in vehicle"
+      ],
+      "carriers": [
+        {
+          "name": "AT&T",
+          "environment": "in-vehicle",
+          "minSignalDbm": -100.0
+        },
+        {
+          "name": "T-Mobile",
+          "environment": "in-vehicle",
+          "minSignalDbm": -90.0
+        },
+        {
+          "name": "Verizon",
+          "environment": "in-vehicle",
+          "minSignalDbm": -80.0
+        }
       ]
     },
     {
@@ -734,6 +1059,23 @@ window.ASEEL_CARRIER_DATA = {
         "AT&T · in vehicle",
         "T-Mobile · in vehicle",
         "Verizon · in vehicle"
+      ],
+      "carriers": [
+        {
+          "name": "AT&T",
+          "environment": "in-vehicle",
+          "minSignalDbm": -90.0
+        },
+        {
+          "name": "T-Mobile",
+          "environment": "in-vehicle",
+          "minSignalDbm": -90.0
+        },
+        {
+          "name": "Verizon",
+          "environment": "in-vehicle",
+          "minSignalDbm": -80.0
+        }
       ]
     },
     {
@@ -746,6 +1088,23 @@ window.ASEEL_CARRIER_DATA = {
         "AT&T · in vehicle",
         "T-Mobile · outdoor stationary",
         "Verizon · outdoor stationary"
+      ],
+      "carriers": [
+        {
+          "name": "AT&T",
+          "environment": "in-vehicle",
+          "minSignalDbm": -110.0
+        },
+        {
+          "name": "T-Mobile",
+          "environment": "outdoor",
+          "minSignalDbm": -100.0
+        },
+        {
+          "name": "Verizon",
+          "environment": "outdoor",
+          "minSignalDbm": -100.0
+        }
       ]
     },
     {
@@ -758,6 +1117,23 @@ window.ASEEL_CARRIER_DATA = {
         "AT&T · in vehicle",
         "T-Mobile · in vehicle",
         "Verizon · in vehicle"
+      ],
+      "carriers": [
+        {
+          "name": "AT&T",
+          "environment": "in-vehicle",
+          "minSignalDbm": -100.0
+        },
+        {
+          "name": "T-Mobile",
+          "environment": "in-vehicle",
+          "minSignalDbm": -90.0
+        },
+        {
+          "name": "Verizon",
+          "environment": "in-vehicle",
+          "minSignalDbm": -80.0
+        }
       ]
     },
     {
@@ -770,6 +1146,23 @@ window.ASEEL_CARRIER_DATA = {
         "AT&T · in vehicle",
         "T-Mobile · in vehicle",
         "Verizon · in vehicle"
+      ],
+      "carriers": [
+        {
+          "name": "AT&T",
+          "environment": "in-vehicle",
+          "minSignalDbm": -110.0
+        },
+        {
+          "name": "T-Mobile",
+          "environment": "in-vehicle",
+          "minSignalDbm": -90.0
+        },
+        {
+          "name": "Verizon",
+          "environment": "in-vehicle",
+          "minSignalDbm": -80.0
+        }
       ]
     }
   ]
@@ -983,7 +1376,8 @@ function refresh(drawFields = true) {
   paintMetrics(s);
   if (drawFields) {
     byId('scenario').innerHTML = workspace.scenarios.map(item => choice(item.id, item.name, s.id)).join('');
-    if (tab === 'map') { showEditor(); paintCarrierSummary(); }
+    if (tab === 'map') showEditor();
+    if (tab === 'coverage') setCoverageSection(coverageSection);
     if (tab === 'compare') showComparison();
     if (tab === 'cost') showCosts();
     if (tab === 'present') showPresentation();
@@ -1118,6 +1512,7 @@ function switchTo(id) {
 
 function setTab(value) {
   tab = value;
+  byId('metrics').hidden = value === 'coverage';
   for (const button of document.querySelectorAll('[data-tab]')) {
     button.classList.toggle('current', value === button.dataset.tab);
     button.setAttribute('aria-pressed', String(value === button.dataset.tab));
@@ -1410,6 +1805,7 @@ function draw() {
   if (!results || !camera.width || tab !== 'map') return;
   const s = current();
   const positions = paintScene(ctx, camera, s, results, powerSnapshot, { showRings: rings, showDistanceGuide: true, showCarrier: true, selection: selectedAsset, routeId: selectedRoute, pointIndex: selectedPoint, animate: playing, minute: elapsed });
+  updateCarrierLegend();
   byId('elapsed').max = s.duration;
   byId('elapsed').value = elapsed;
   byId('elapsed-text').textContent = `${Number(elapsed.toFixed(1))} / ${s.duration}`;
@@ -1638,6 +2034,7 @@ document.addEventListener('click', event => {
   const route = getRoute();
   const asset = getAsset();
   if (button.dataset.tab) { setTab(button.dataset.tab); return; }
+  if (button.dataset.coverageSection) { setCoverageSection(button.dataset.coverageSection); return; }
   if (button.hasAttribute('data-t3-comparison')) { openT3ChargeComparison(); return; }
   if (button.hasAttribute('data-drop-price')) {
     const id = button.dataset.dropPrice;
@@ -1650,7 +2047,8 @@ document.addEventListener('click', event => {
   }
   switch (button.id) {
     case 'fit': fit(); return;
-    case 'jump-carriers': byId('carrier-context').focus(); return;
+    case 'jump-carriers': coverageSection = 'roads'; setTab('coverage'); byId('carrier-context').focus(); return;
+    case 'coverage-open-map': setTab('map'); return;
     case 'junctions': frameBounds(-850, -690, 420, 470); return;
     case 'zoom-in': zoom(1.4); return;
     case 'zoom-out': zoom(1 / 1.4); return;
@@ -2327,7 +2725,7 @@ function renderPresentationContent(view) {
   <div class="presentation-benchmarks"><div><span>Packet baseline for public-priority voice</span><strong>81% success</strong><p>Measured on roads 1–4 km out. Data E.</p></div><div><span>Packet baseline for egress response</span><strong>14.8 min</strong><p>Mean dispatch-to-arrival across 19 incidents. Data A.</p></div><div><span>Scenario failed-call trial</span><strong>${escape(trialDecision)}</strong><p>Log attempts and failures in Compare.</p></div></div>
   <div class="presentation-details">
     ${alternatives ? `<section><h2>Alternatives considered</h2>${alternatives}</section>` : ''}
-    <section><h2>Routes and coverage</h2><p>${km(result.covered)} in the modeled private LTE footprint across ${km(result.total)} of drawn routes. Stadium Wi-Fi and public cellular are separate networks. Verify radio and dispatch performance on the road.</p>${presentationRouteTable(result.routes)}</section>
+    <section><h2>Routes and coverage</h2><p>${km(result.covered)} in the modeled private LTE footprint across ${km(result.total)} of drawn routes. Stadium Wi-Fi and public cellular are separate networks. Verify radio and dispatch performance on the road.</p><p>Baseline private LTE uses 3550–3700 MHz CBRS and 20 MHz channels per sector. The packet gives approximate reliability thresholds of −110 dBm and 3 dB SINR.</p>${presentationRouteTable(result.routes)}</section>
     ${power}
     <section><h2>Quiet zone and budget</h2><p>${escape(quiet)}. Upfront cap ${usd(s.budget)}. Recurring service is allocated over ${escape(s.games)} home games per month.</p>${cost.partial ? '<p>At least one design item still needs a price or source.</p>' : ''}${pitch.twist?.trim() ? presentationParagraph(pitch.twist) : ''}${presentationCostTable(cost, s.games)}</section>
     <section><h2>Risks and surprise event</h2>${presentationParagraph(pitch.risks, 'Add risks and mitigation actions in Edit brief.')}${pitch.surprise?.trim() ? `<h3>Surprise event</h3>${presentationParagraph(pitch.surprise)}` : ''}</section>
@@ -2608,6 +3006,16 @@ function carrierLayers() {
 
 function selectedCarrierLayer() { return carrierLayers().find(layer => layer.id === activeCarrierId); }
 
+function updateCarrierLegend() {
+  const layer = selectedCarrierLayer();
+  const item = byId('map-carrier-layer');
+  const label = item.querySelector('strong');
+  const name = layer ? `Public layer · ${layer.name}` : '';
+  if (label.textContent !== name) label.textContent = name;
+  item.hidden = !layer;
+  byId('map-carrier-samples').hidden = !carrierSamplesVisible;
+}
+
 function paintPublicCarrierLayer(ctx, project) {
   const layer = selectedCarrierLayer();
   if (layer) drawCarrierPolygons(ctx, project, layer.polygons, layer.color);
@@ -2642,18 +3050,23 @@ function paintCarrierSamples(ctx, project) {
 
 function carrierSampleTable() {
   if (!bundledCarrierData.samples?.length) return '';
-  const { asOf, detail, source, url } = bundledCarrierData;
+  const { asOf, detail, source, url, technology, downMbps, upMbps, frequencyMHz, signalSpecUrl } = bundledCarrierData;
   const providers = ['AT&T', 'T-Mobile', 'Verizon'];
   const rows = bundledCarrierData.samples.map((sample, index) => {
-    const reported = new Map(sample.reported.map(entry => entry.split(' · ')));
+    const reported = new Map((sample.carriers ?? []).map(entry => [entry.name, entry]));
     const cells = providers.map(carrier => {
-      const environment = reported.get(carrier);
-      return `<td${environment === 'outdoor stationary' ? ' class="carrier-outdoors"' : ''}>${environment === 'in vehicle' ? 'In vehicle' : environment === 'outdoor stationary' ? 'Outdoor only' : 'No listing'}</td>`;
+      const entry = reported.get(carrier);
+      const environment = entry?.environment;
+      const label = environment === 'in-vehicle' ? 'In vehicle' : environment === 'outdoor' ? 'Outdoor only' : 'No listing';
+      const signal = Number.isFinite(entry?.minSignalDbm) ? `<strong class="carrier-cell-signal">${String(entry.minSignalDbm).replace('-', '−')} dBm</strong>` : '';
+      return `<td${environment === 'outdoor' ? ' class="carrier-outdoors"' : ''}>${signal}<span class="carrier-cell-environment">${label}</span></td>`;
     }).join('');
     return `<tr><th scope="row"><span class="carrier-sample-key">${index + 1}</span> ${escape(sample.name)}</th>${cells}</tr>`;
   }).join('');
   return `<div class="carrier-samples"><div class="carrier-head"><h3>Modeled LTE near the stadium</h3><button id="carrier-samples-map" type="button" aria-pressed="${carrierSamplesVisible}">${carrierSamplesVisible ? 'Hide samples' : 'Show samples on map'}</button></div>
-    <p>Data as of ${escape(asOf)}. ${escape(detail)}</p><div class="table-scroll"><table><thead><tr><th>Sample location</th>${providers.map(carrier => `<th>${escape(carrier)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p>${sourceLink(url, source || 'Carrier coverage source')}</p></div>`;
+    <dl class="carrier-data-strip"><div><dt>Model tier</dt><dd>${escape(technology)} · ${escape(downMbps)} down / ${escape(upMbps)} up Mbps</dd></div><div><dt>Serving frequency</dt><dd>${Number.isFinite(frequencyMHz) ? `${frequencyMHz} MHz` : 'Unreported in filing'}</dd></div><div><dt>Filing snapshot</dt><dd>${escape(asOf)}</dd></div></dl>
+    <p>The dBm values are modeled minimum RSRP for an outdoor stationary receiver. The label below each value shows where the carrier model predicts service. The grid cells help select drive-test locations. ${sourceLink(signalSpecUrl, 'FCC field definitions')}</p>
+    <div class="table-scroll"><table><caption class="fine">Modeled minimum RSRP by sampled map cell</caption><thead><tr><th>Sample location</th>${providers.map(carrier => `<th>${escape(carrier)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p>${sourceLink(url, source || 'Carrier coverage source')} · ${escape(detail)}</p></div>`;
 }
 
 function showCarrierContext() {
@@ -2728,10 +3141,12 @@ function carrierContextAction(event) {
     button.textContent = carrierSamplesVisible ? 'Hide samples' : 'Show samples on map';
     button.setAttribute('aria-pressed', String(carrierSamplesVisible));
     if (carrierSamplesVisible) {
+      setTab('map');
       frameBounds(-4350, -4350, 4350, 4350);
       canvas.scrollIntoView({ block: 'center' });
     } else draw();
   } else if (button?.id === 'carrier-show-map') {
+    setTab('map');
     canvas.scrollIntoView({ block: 'center' });
   } else if (button?.id === 'carrier-remove') {
     const layer = selectedCarrierLayer();
@@ -2742,6 +3157,249 @@ function carrierContextAction(event) {
     showCarrierContext();
     draw();
   }
+}
+
+const stadiumSurveyZones = [
+  { id: 'lots', name: 'Open-air lots', label: 'Open-air lots', empty: -82, full: -88, sinr: 14, context: 'Tailgating lots logged 164 incidents and 47 failed video uploads.' },
+  { id: 'upper', name: 'Upper seating', label: 'Upper seating', empty: -95, full: -109, sinr: 4, context: 'At full occupancy, signal and SINR were each 1 dB above the packet’s approximate guidance.' },
+  { id: 'lower', name: 'Lower seating', label: 'Lower seating', empty: -101, full: -117, sinr: 1, context: 'Lower seating accounted for 61% of bowl incidents. Its median signal had the largest observed drop, at 16 dB.' },
+  { id: 'tunnels', name: 'Tunnels and first-aid rooms', label: 'Tunnels and first aid', empty: -112, full: -121, sinr: -2, context: 'Tunnels and first-aid rooms logged 37 incidents and 21 communication issues.' },
+  { id: 'roads', name: 'Egress roads, 1–4 km', label: 'Egress roads', emptyRange: [-108, -125], context: 'Of 19 egress incidents, 15 had out-of-coverage reports. Average dispatch-to-arrival time was 14.8 minutes.' },
+];
+
+const stadiumSignalGuide = -110;
+const stadiumSinrGuide = 3;
+const stadiumDb = value => String(value).replace('-', '−');
+const stadiumScale = value => (value + 130) / 55 * 100;
+
+function stadiumAssessment(zone) {
+  if (zone.full == null) return { tone: 'unknown', label: 'Full-stadium data unavailable' };
+  if (zone.full < stadiumSignalGuide || zone.sinr < stadiumSinrGuide) return { tone: 'below', label: 'Below packet guidance' };
+  if (zone.full - stadiumSignalGuide <= 1 || zone.sinr - stadiumSinrGuide <= 1) return { tone: 'edge', label: 'Near packet guidance' };
+  return { tone: 'above', label: 'Above packet guidance' };
+}
+
+function stadiumEmptySignal(zone) {
+  return zone.emptyRange ? `${zone.emptyRange.map(stadiumDb).join(' to ')} dBm` : `${stadiumDb(zone.empty)} dBm`;
+}
+
+function stadiumFullSignal(zone) {
+  return zone.full == null ? 'Unreported' : `${stadiumDb(zone.full)} dBm`;
+}
+
+function stadiumFullSinr(zone) {
+  return zone.sinr == null ? 'Unreported' : `${stadiumDb(zone.sinr)} dB`;
+}
+
+function stadiumSurveyReading(zone) {
+  const status = stadiumAssessment(zone);
+  const signalHeadroom = zone.full == null ? 'Full-stadium readings are unavailable for egress roads.' :
+    `${Math.abs(zone.full - stadiumSignalGuide)} dB ${zone.full < stadiumSignalGuide ? 'below' : 'above'} the signal guide and ${Math.abs(zone.sinr - stadiumSinrGuide)} dB ${zone.sinr < stadiumSinrGuide ? 'below' : 'above'} the SINR guide.`;
+  const emptyTrack = zone.emptyRange ? `<span class="stadium-survey-range" style="--start:${stadiumScale(zone.emptyRange[1])}%;--end:${stadiumScale(zone.emptyRange[0])}%"></span>` :
+    `<span class="stadium-survey-dot stadium-survey-dot-empty" style="--at:${stadiumScale(zone.empty)}%"></span>`;
+  const fullTrack = zone.full == null ? '' : `<span class="stadium-survey-dot stadium-survey-dot-full" style="--at:${stadiumScale(zone.full)}%"></span>`;
+  return `<header class="stadium-survey-zone-heading"><h3>${zone.name}</h3><span class="stadium-survey-status" data-tone="${status.tone}">${status.label}</span></header>
+    <dl class="stadium-survey-readouts"><div><dt>Empty</dt><dd>${stadiumEmptySignal(zone)}</dd></div><div><dt>Full</dt><dd>${stadiumFullSignal(zone)}</dd></div><div><dt>Full SINR</dt><dd>${stadiumFullSinr(zone)}</dd></div></dl>
+    <div class="stadium-survey-plot" aria-hidden="true">
+      <div class="stadium-survey-label-line"><span>Packet signal guide</span><span>−110 dBm</span></div>
+      <div class="stadium-survey-track" style="--guide:${stadiumScale(stadiumSignalGuide)}%">${emptyTrack}${fullTrack}</div>
+      <div class="stadium-survey-axis"><span>−130 dBm</span><span>−75 dBm</span></div>
+      <div class="stadium-survey-legend"><span>Empty stadium</span>${zone.full == null ? '' : '<span>Full stadium</span>'}</div>
+    </div><p class="stadium-survey-impact">${signalHeadroom}</p><p class="stadium-survey-context">${zone.context}</p>`;
+}
+
+function showStadiumSurvey(target) {
+  if (!target) return;
+
+  const defaultZone = stadiumSurveyZones.find(zone => zone.id === 'lower');
+  const regionButtons = stadiumSurveyZones.map(zone => `<button type="button" class="stadium-survey-region stadium-survey-region-${zone.id}" data-stadium-area="${zone.id}" aria-pressed="${zone.id === defaultZone.id}">${zone.label}</button>`).join('');
+  const rows = stadiumSurveyZones.map(zone => {
+    const { tone, label } = stadiumAssessment(zone);
+    const drop = zone.full == null ? 'Unreported' : `${zone.empty - zone.full} dB`;
+    return `<tr data-stadium-row="${zone.id}"${zone.id === defaultZone.id ? ' class="stadium-survey-row-active"' : ''}><th scope="row">${zone.name}</th><td>${stadiumEmptySignal(zone)}</td><td>${stadiumFullSignal(zone)}</td><td>${drop}</td><td>${stadiumFullSinr(zone)}</td><td><span class="stadium-survey-status" data-tone="${tone}">${label}</span></td></tr>`;
+  }).join('');
+  target.innerHTML = `<section class="stadium-survey" aria-label="Beaver Stadium signal survey">
+    <header class="stadium-survey-heading"><div><h2>Beaver Stadium signal survey</h2><p>Baseline private LTE readings by area.</p></div><span class="stadium-survey-source">ASEEL packet · Data B, p. 5</span></header>
+    <div class="stadium-survey-layout"><figure class="stadium-survey-figure"><div class="stadium-survey-diagram" data-selected-area="${defaultZone.id}" role="group" aria-label="Select an area on the schematic">
+      <span class="stadium-survey-shape stadium-survey-shape-lots" aria-hidden="true"></span><span class="stadium-survey-shape stadium-survey-shape-upper" aria-hidden="true"></span><span class="stadium-survey-shape stadium-survey-shape-lower" aria-hidden="true"></span><span class="stadium-survey-field" aria-hidden="true"></span>${regionButtons}</div><figcaption>Illustrative layout. Select an area to see the packet’s measurements.</figcaption></figure>
+      <section class="stadium-survey-detail" data-stadium-reading aria-live="polite">${stadiumSurveyReading(defaultZone)}</section></div>
+    <div class="stadium-survey-table" tabindex="0" role="region" aria-label="Survey measurements table"><table><thead><tr><th scope="col">Area</th><th scope="col">Empty signal</th><th scope="col">Full signal</th><th scope="col">Signal drop</th><th scope="col">Full SINR</th><th scope="col">Full-stadium reading</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="stadium-survey-footnote">The packet flags signal below about −110 dBm or SINR below about 3 dB. SINR compares the wanted signal with interference and noise. Context counts come from Data A, p. 5.</p>
+  </section>`;
+
+  const selectors = target.querySelectorAll('[data-stadium-area]');
+  for (const button of selectors) {
+    button.addEventListener('click', () => {
+      const zone = stadiumSurveyZones.find(entry => entry.id === button.dataset.stadiumArea);
+      for (const selector of selectors) selector.setAttribute('aria-pressed', String(selector === button));
+      target.querySelector('[data-selected-area]').dataset.selectedArea = zone.id;
+      target.querySelector('.stadium-survey-row-active')?.classList.remove('stadium-survey-row-active');
+      target.querySelector(`[data-stadium-row="${zone.id}"]`).classList.add('stadium-survey-row-active');
+      target.querySelector('[data-stadium-reading]').innerHTML = stadiumSurveyReading(zone);
+    });
+  }
+}
+
+function showRfSpecs(target) {
+  const trailers = [
+    ['T1', 'West lots'],
+    ['T2', 'North lots'],
+    ['T3', 'Northeast lots near Park Avenue'],
+    ['T4', 'East and south lots'],
+  ];
+  const ranges = [
+    ['Raised trailer', 600, 'Open lots · 15 m mast'],
+    ['Lowered trailer', 200, 'Open lots · 3 m mast'],
+    ['Outdoor small cell', 250, 'Open lots · 6 m tripod'],
+    ['Indoor small cell', 25, 'Full stadium bowl'],
+  ];
+  const measurements = [
+    ['45 / 9 Mbps', 'Down / up per sector', 'Game-day loaded median'],
+    ['≈300 devices', 'Responder devices', 'Whole baseline system'],
+    ['≈60 calls', 'Simultaneous voice', 'Whole baseline system'],
+    ['≈30%', 'Same-channel overlap', 'Share of seating bowl'],
+  ];
+  const paths = [
+    ['Microwave', '≈300 Mbps', 'Main trailer link. Requires line of sight from the raised mast.'],
+    ['GEO satellite', '≈50 / 10 Mbps', 'Baseline backup. Heavy cloud or rain can interrupt service.'],
+    ['LEO satellite', '≈100 / 15 Mbps', 'Optional backhaul. Packet estimates at least 30 / 5 Mbps in heavy rain.'],
+    ['Public priority', '≈1 Mbps up', 'Per-device cap on the fallback network. The 720p example needs about 2 Mbps up.'],
+  ];
+
+  target.innerHTML = `
+    <div class="rf-board">
+      <header class="rf-heading">
+        <h2>Radio and capacity</h2>
+        <p>Baseline private LTE · Packet primer, Data D–E and price list</p>
+      </header>
+      <div class="rf-spectrum">
+        <div class="rf-spectrum-lead">
+          <span>Private CBRS LTE frequency band</span>
+          <strong>3550–3700 <small>MHz</small></strong>
+          <p>150 MHz band span. The packet gives channel width per sector and leaves center frequencies unspecified.</p>
+        </div>
+        <div class="rf-channel-facts">
+          <div><strong>20 MHz</strong><span>One channel per sector</span></div>
+          <div><strong>2×2</strong><span>Baseline MIMO</span></div>
+          <div><strong>TDD</strong><span>Downlink-heavy split</span></div>
+        </div>
+      </div>
+      <div class="rf-measurements">
+        ${measurements.map(([value, label, scope]) => `<div><strong>${value}</strong><span>${label}</span><small>${scope}</small></div>`).join('')}
+      </div>
+      <div class="rf-layout">
+        <section class="rf-card">
+          <h3>Trailer sectors</h3>
+          <p class="rf-caption">Four trailers × three sectors = 12 directional sectors.</p>
+          <ul class="rf-trailers">
+            ${trailers.map(([name, location]) => `<li><b>${name}</b><span>${location}</span><span class="rf-sector-count"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>3 sectors</span></li>`).join('')}
+          </ul>
+          <p class="rf-note">The packet’s working thresholds are about <strong>−110 dBm</strong> received signal and <strong>3 dB</strong> SINR. Overlapping channels can lower SINR even where signal is strong.</p>
+        </section>
+        <section class="rf-card">
+          <h3>Nominal coverage radius</h3>
+          <p class="rf-caption">Packet values for the listed installation conditions.</p>
+          <ul class="rf-ranges">
+            ${ranges.map(([name, distance, conditions]) => `<li><div><span>${name}</span><strong>${distance} m</strong></div><div class="rf-range-track" aria-hidden="true"><i style="width:${distance / 6}%"></i></div><small>${conditions}</small></li>`).join('')}
+          </ul>
+          <p class="rf-note">These radii support placement estimates. Use route measurements for egress and section measurements inside the stadium.</p>
+        </section>
+      </div>
+      <div class="rf-layout">
+        <section class="rf-card rf-planner">
+          <h3>Shared uplink calculator</h3>
+          <p class="rf-caption">Estimate demand for one sector using packet traffic rates.</p>
+          <fieldset class="rf-inputs">
+            <legend>Concurrent traffic</legend>
+            <label>PTT talkers <small>0.03 Mbps each</small><input type="number" min="0" max="300" step="1" value="4" data-rf-input="ptt"></label>
+            <label>720p streams <small>2 Mbps each</small><input type="number" min="0" max="100" step="1" value="3" data-rf-input="standard"></label>
+            <label>1080p streams <small>4 Mbps each</small><input type="number" min="0" max="100" step="1" value="0" data-rf-input="hd"></label>
+            <label>Photos per minute <small>≈3 MB each</small><input type="number" min="0" max="600" step="1" value="2" data-rf-input="photos"></label>
+          </fieldset>
+          <label class="rf-choice">Sector capacity
+            <select data-rf-input="mode">
+              <option value="baseline">9 Mbps · baseline median</option>
+              <option value="mimo">11.7 Mbps · 4×4 estimate</option>
+            </select>
+          </label>
+          <div class="rf-result" aria-live="polite">
+            <strong data-rf-demand></strong>
+            <meter data-rf-meter min="0" max="9" value="0" aria-label="Estimated share of sector uplink used"></meter>
+            <small data-rf-remaining></small>
+          </div>
+          <p class="rf-note">Photo demand is averaged over a minute. The 4×4 estimate applies the packet’s +30% uplink figure to 9 Mbps for compatible devices on the upgraded sector.</p>
+        </section>
+        <section class="rf-card">
+          <h3>Backhaul and fallback</h3>
+          <p class="rf-caption">The sector radio and backhaul share responsibility for delivery.</p>
+          <dl class="rf-paths">
+            ${paths.map(([name, rate, note]) => `<div><dt>${name} <strong>${rate}</strong></dt><dd>${note}</dd></div>`).join('')}
+          </dl>
+          <p class="rf-note">Packet speeds are approximate. Paired speeds are downlink / uplink. Radio and backhaul capacity both affect end-to-end throughput.</p>
+        </section>
+      </div>
+      <p class="rf-units"><b>MHz</b> counts frequency or channel width. <b>dBm</b> measures received power. <b>SINR in dB</b> compares signal with interference and noise. <b>Mbps</b> measures data rate.</p>
+    </div>`;
+
+  const calculator = target.querySelector('.rf-planner');
+  const demands = [
+    ['ptt', .03],
+    ['standard', 2],
+    ['hd', 4],
+    ['photos', 3 * 8 / 60],
+  ].map(([name, rate]) => [calculator.querySelector(`[data-rf-input="${name}"]`), rate]);
+  const mode = calculator.querySelector('[data-rf-input="mode"]');
+  const output = calculator.querySelector('[data-rf-demand]');
+  const remaining = calculator.querySelector('[data-rf-remaining]');
+  const meter = calculator.querySelector('[data-rf-meter]');
+  const result = calculator.querySelector('.rf-result');
+  function updateDemand() {
+    const demand = demands.reduce((sum, [input, rate]) => {
+      const count = Math.max(0, Math.min(Number(input.max), input.valueAsNumber || 0));
+      return sum + Math.floor(count) * rate;
+    }, 0);
+    const capacity = mode.value === 'mimo' ? 11.7 : 9;
+    const surplus = capacity - demand;
+    output.textContent = `${demand.toFixed(2)} of ${capacity} Mbps`;
+    meter.max = capacity;
+    meter.value = Math.min(demand, capacity);
+    remaining.textContent = `${Math.abs(surplus).toFixed(2)} Mbps ${surplus < 0 ? 'over estimated capacity' : 'of estimated capacity available'}`;
+    result.classList.toggle('rf-overloaded', surplus < 0);
+  }
+  calculator.addEventListener('input', updateDemand);
+  calculator.addEventListener('change', updateDemand);
+  updateDemand();
+}
+
+let coverageSection = 'stadium';
+const coverageSectionNames = ['stadium', 'radio', 'roads'];
+
+function setCoverageSection(section) {
+  if (!coverageSectionNames.includes(section)) return;
+  coverageSection = section;
+  for (const button of byId('coverage-sections').querySelectorAll('[data-coverage-section]')) {
+    const selected = button.dataset.coverageSection === section;
+    button.classList.toggle('current', selected);
+    button.setAttribute('aria-pressed', String(selected));
+    byId(`coverage-${button.dataset.coverageSection}`).hidden = !selected;
+  }
+  const survey = byId('stadium-survey');
+  if (section === 'stadium' && !survey.hasChildNodes()) showStadiumSurvey(survey);
+  const radio = byId('radio-specs');
+  if (section === 'radio' && !radio.hasChildNodes()) showRfSpecs(radio);
+  if (section === 'radio') paintDeploymentRadioTable();
+  if (section === 'roads') paintCarrierSummary();
+}
+
+function paintDeploymentRadioTable() {
+  const s = current();
+  const power = getScenarioPower(s);
+  const radioAssets = s.assets.filter(asset => asset.kind !== 'marker');
+  const statusFor = new Map(power.rows.map(row => [row.id, row.status]));
+  const rows = radioAssets.map(asset => `<tr><th scope="row">${escape(asset.name)}</th><td>${asset.kind === 'baseline' || asset.kind === 'trailer' ? '3' : '—'}</td><td>${asset.lowered ? '3' : escape(asset.height)} m</td><td>${activeRadius(asset)} m</td><td>${asset.sweep === 360 ? '360° planning ring' : `${asset.bearing}° bearing / ${asset.sweep}° arc`}</td><td>${escape(statusFor.get(asset.id))}</td></tr>`).join('');
+  byId('coverage-deployment').innerHTML = `<div class="coverage-block-head"><div><h3>Radio assets in this scenario</h3><p>${escape(s.name)} · egress minute ${Number((s.minute ?? 0).toFixed(1))}</p></div><button id="coverage-open-map" type="button">Edit on map</button></div>
+    <p class="fine">Map radii and bearings are adjustable planning settings. The three-sector count is the packet specification for each baseline trailer and the same-design towable trailer. Packet p. 6.</p>
+    ${rows ? `<div class="table-scroll"><table><thead><tr><th>Asset</th><th>Sectors</th><th>Mast</th><th>Configured radius</th><th>Pattern</th><th>Power state</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>This scenario has no radio assets.</p>'}`;
 }
 
 workspace = loadWorkspace();
