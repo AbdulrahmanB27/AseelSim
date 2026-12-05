@@ -1,0 +1,2328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASEEL Egress Planner | M4 + T2</title>
+  <style>:root {
+  color-scheme: light;
+  --paper: #f3f5f8;
+  --white: #fff;
+  --ink: #17243a;
+  --muted: #4e6076;
+  --rule: #dce3ec;
+  --navy: #192940;
+  --violet: #6445ad;
+  --blue: #1c628f;
+  --teal: #087d74;
+  --amber: #99600b;
+  --error: #a13b30;
+  font: 15px/1.45 'Segoe UI', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.42rem, 2.7vw, 2.03rem); font-weight: 680; line-height: 1.13; letter-spacing: -.045em; }
+h2 { font-size: 1.15rem; font-weight: 690; letter-spacing: -.022em; }
+h3 { font-size: 1rem; font-weight: 670; }
+a { color: #315ba2; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select, input:not([type=range]):not([type=checkbox]), textarea { border: 1px solid #cbd6e3; border-radius: 5px; background: white; padding: .40rem .62rem; }
+button { font-weight: 630; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: #697e9b; background: #f0f4fa; }
+button:disabled { opacity: .48; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #6e5bd0; outline-offset: 2px; }
+button.primary { background: var(--navy); color: white; border-color: var(--navy); }
+button.primary:hover { background: #304d73; }
+button.subtle { color: var(--muted); font-size: .82rem; }
+button.remove { color: var(--error); }
+select, input, textarea { min-width: 0; }
+input[type=range], input[type=checkbox] { accent-color: var(--violet); }
+textarea { width: 100%; resize: vertical; }
+main, footer { max-width: 1640px; margin: auto; padding-inline: clamp(1rem, 3.2vw, 3.5rem); }
+.masthead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem; background: var(--navy); color: white; padding: 1.08rem max(clamp(1rem, 3.2vw, 3.5rem), calc((100vw - 1535px) / 2)); }
+.identity { display: flex; align-items: center; gap: .75rem; }
+.identity p { color: #becce0; font-size: .83rem; margin-top: .19rem; }
+.mark { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 7px; border: 1px solid #617694; background: #2b3f5c; color: #f3f6ff; font-size: 1.04rem; font-weight: 725; }
+.file-actions, .scenario-select, nav, .map-tools, .panel-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.file-actions { font-size: .81rem; }
+.file-actions button { background: #293e59; color: #f7f9fd; border-color: #546b87; }
+.file-actions button:hover { background: #385777; }
+#save-status { color: #c3d3e8; min-width: 5ch; }
+.scenario-bar { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .55rem 1.15rem; min-height: 4.2rem; padding-block: .65rem; font-size: .88rem; }
+.scenario-select label { font-weight: 660; }
+#scenario { width: min(235px, 53vw); }
+nav { gap: .15rem; }
+nav button { background: transparent; border-color: transparent; color: var(--muted); }
+nav button.current { background: #e2e8f3; color: var(--ink); border-color: #cfd9e9; }
+nav button.present-link { background: #eae3f8; border-color: #dcd0f0; color: #4f338c; margin-left: .2rem; }
+nav button.present-link.current { background: #5d429b; border-color: #5d429b; color: white; }
+.metrics { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; background: white; border: 1px solid var(--rule); border-radius: 8px; margin-bottom: .9rem; overflow: hidden; }
+.metric { min-width: 0; padding: .6rem .95rem; border-right: 1px solid var(--rule); }
+.metric:last-child { border-right: 0; }
+.metric span, .metric small { color: var(--muted); display: block; font-size: .75rem; }
+.metric strong { display: block; font-size: clamp(1.05rem, 1.8vw, 1.47rem); font-variant-numeric: tabular-nums; font-weight: 680; letter-spacing: -.026em; }
+.warning, .metric strong.warning { color: var(--error); }
+.map-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(285px, 330px); align-items: start; gap: .88rem; }
+.map-panel, .editor, .content-view { background: white; border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+.map-toolbar { display: flex; justify-content: space-between; gap: .6rem; align-items: center; padding: .75rem .9rem; }
+.map-toolbar p, .map-caption, .fine { color: var(--muted); font-size: .81rem; }
+.map-tools { font-size: .79rem; }
+.map-tools button { min-width: 2rem; }
+.map-frame { position: relative; height: clamp(385px, 58vh, 720px); background: #eef1f6; border-block: 1px solid var(--rule); overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas:focus-visible { outline: 2px solid var(--violet); outline-offset: -3px; }
+canvas.busy { cursor: grabbing; }
+canvas.placing { cursor: crosshair; }
+.map-legend { display: flex; gap: .35rem .92rem; align-items: center; flex-wrap: wrap; padding: .61rem .86rem; color: var(--muted); font-size: .76rem; }
+.map-legend > span { display: flex; align-items: center; gap: .3rem; }
+.key { width: .58rem; height: .58rem; border-radius: 2px; display: inline-block; }
+.owned { background: var(--blue); }.addition { background: var(--violet); }.offline { background: #7e8b9f; }.incident { background: #c45356; transform: rotate(45deg); }
+.line { width: .83rem; height: 3px; display: inline-block; }.covered { background: var(--teal); }.gap { background: #ca8b3a; }
+.map-caption { border-top: 1px solid var(--rule); padding: .61rem .86rem; }
+.timeline { display: grid; grid-template-columns: auto auto minmax(65px,1fr) minmax(80px,auto); align-items: center; gap: .6rem; border-top: 1px solid var(--rule); padding: .55rem .86rem; font-size: .83rem; }
+.timeline label { display: flex; flex-wrap: wrap; gap: .2rem .39rem; }
+.power-strip { border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; padding: .47rem .86rem; font-size: .80rem; color: var(--muted); }
+.power-strip label:first-child { color: var(--ink); font-weight: 650; }
+.power-strip input[type=number] { width: 4.15rem; padding: .22rem .35rem; }
+.power-strip input:disabled { opacity: .5; }
+.power-strip button { margin-left: auto; padding: .25rem .5rem; }
+.power-reading { padding: .56rem .68rem; margin-top: .4rem; background: #eef2fa; border-radius: 4px; font-size: .85rem; font-weight: 640; }
+.power-reading.warning { background: #fdf0ea; }
+.power-asset-name { font-weight: 630; }
+.t3-power-link { margin-top: .65rem; padding-top: .48rem; border-top: 1px solid var(--rule); }
+#elapsed-text { font-variant-numeric: tabular-nums; }
+#timeline-status { text-align: right; color: var(--muted); }
+.editor details + details { border-top: 1px solid var(--rule); }
+summary { cursor: pointer; font-size: .94rem; font-weight: 680; padding: .75rem .85rem; }
+summary span { color: var(--muted); font-weight: 490; font-size: .8rem; margin-left: .4rem; }
+.details-body { padding: 0 .83rem .77rem; }
+.pair, .triplet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem; }
+.triplet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.add-row { margin-top: .55rem; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .45rem .55rem; margin-block: .55rem; }
+.field { display: grid; gap: .2rem; color: var(--muted); font-size: .76rem; align-content: start; }
+.field.full { grid-column: 1 / -1; }
+.field input, .field select, .field textarea { font-size: .87rem; color: var(--ink); width: 100%; }
+.check { display: flex; align-items: center; gap: .33rem; cursor: pointer; }
+.check input { margin: 0; width: auto; flex: 0 0 auto; }
+.editor button, .editor select { font-size: .82rem; }
+.editor .fine { margin-block: .35rem; }
+.content-view { padding: clamp(.85rem, 2vw, 1.55rem); }
+.section-head { display: flex; justify-content: space-between; align-items: start; gap: .8rem; flex-wrap: wrap; margin-bottom: .65rem; }
+.section-head h2 { font-size: 1.35rem; }
+.content-view section + section { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1rem; }
+.content-view p { margin-block: .35rem; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+th, td { padding: .59rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead th { color: #354b67; background: #f2f5fa; font-size: .76rem; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td p { max-width: 83ch; }
+td input { width: 5.2rem; }
+.name-cell { min-width: 150px; }
+.ref { font-size: .75rem; color: var(--muted); }
+.notice { padding: .68rem .78rem; background: #eef2fa; border-left: 3px solid #6e86ae; margin-block: .6rem; max-width: 100ch; }
+.notice.warn { background: #fcf1e7; border-color: #ad6b2d; }
+.split-fields { grid-template-columns: repeat(4, minmax(110px,1fr)); }
+.source-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+.source-grid details { border: 1px solid var(--rule); border-radius: 5px; }
+.source-grid .table-scroll { padding: 0 .7rem .65rem; }
+.source-grid th { width: 25%; min-width: 130px; }
+.label-chip { display: inline-block; padding: .13rem .37rem; border-radius: 4px; background: #eef2fa; color: #395275; font-size: .72rem; font-weight: 650; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding-block: .8rem 1rem; color: var(--muted); font-size: .75rem; }
+@media (min-width: 761px) { .editor { max-height: calc(clamp(430px, 58vh, 720px) + 189px); overflow: auto; scrollbar-color: #bccadb #f7f9fc; } }
+@media (max-width: 940px) { .map-workspace { grid-template-columns: minmax(0, 1fr) 275px; } .map-frame { height: max(430px, 53vh); } }
+@media (max-width: 760px) { .map-workspace { grid-template-columns: 1fr; } .split-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 490px) { .metrics { grid-template-columns: repeat(2,1fr); } .metric:nth-child(2) { border-right: 0; } .metric:nth-child(-n+2) { border-bottom: 1px solid var(--rule); } .metric { padding: .5rem .65rem; } .map-toolbar { flex-wrap: wrap; } .map-frame { height: 420px; } .timeline { grid-template-columns: auto auto 1fr; } #timeline-status { grid-column: 1/-1; text-align: left; } }
+@media print { .file-actions, .scenario-bar, .map-tools, .editor, .timeline, footer { display: none; } main { padding-inline: 0; } .map-workspace { grid-template-columns: 1fr; } }
+
+.coverage-context { padding: .82rem 1rem .78rem; border-top: 1px solid var(--line, #dee6f0); }
+.coverage-context-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .5rem 1.15rem; }
+.coverage-context h3 { margin: 0 0 .2rem; font-size: .9rem; letter-spacing: -.01em; }
+.coverage-context p { margin: 0; font-size: .82rem; line-height: 1.48; }
+.coverage-venue-toggle { align-self: center; font-size: .8rem; white-space: nowrap; }
+.coverage-context-details { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--line, #dee6f0); }
+.coverage-context-details summary { padding: .22rem 0; font-size: .81rem; font-weight: 650; cursor: pointer; }
+.coverage-context-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin-top: .58rem; }
+.coverage-context-grid article { padding: .15rem 0 .13rem .72rem; border-left: 2px solid var(--layer-color); }
+.coverage-context-grid h4 { margin: 0 0 .26rem; color: var(--layer-color); font-size: .84rem; }
+.coverage-context-grid p + p { margin-top: .4rem; }
+.coverage-context-grid .ref { font-size: .73rem; }
+.coverage-private { --layer-color: #28618d; }
+.coverage-venue { --layer-color: #12675f; }
+.coverage-public { --layer-color: #8b5018; }
+@media (max-width: 850px) { .coverage-context-grid { grid-template-columns: 1fr; gap: .7rem; } }
+
+#road-distance-context { padding: .82rem 1rem; border-top: 1px solid var(--rule); }
+.road-distance-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .55rem 1rem; flex-wrap: wrap; }
+.road-distance-heading h3 { font-size: .9rem; margin-bottom: .18rem; }
+.road-distance-heading p, .road-distance-controls, .road-distance-junctions, .road-distance-caption { font-size: .79rem; }
+.road-distance-controls { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.road-distance-controls button { min-height: 30px; padding: .24rem .58rem; }
+#road-distance-context .road-distance-caption { color: var(--muted); margin-top: .5rem; }
+.road-distance-junctions { margin: .25rem 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .3rem .85rem; }
+.road-distance-junctions li { display: flex; flex-wrap: wrap; gap: .02rem .4rem; }
+.road-distance-junctions strong { font-variant-numeric: tabular-nums; }
+
+.evidence-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .55rem 1rem;
+  margin-bottom: .8rem;
+}
+.evidence-header h2 { font-size: 1.35rem; }
+.evidence-header button { font-size: .82rem; }
+.evidence-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem 1.15rem; margin-bottom: .4rem; }
+.evidence-search { flex: 1 1 250px; max-width: 520px; }
+.evidence-toolbar > .check { min-height: 2.12rem; font-size: .82rem; }
+.evidence-count { margin-bottom: .55rem !important; }
+.evidence-grid summary .ref { display: inline-block; margin-left: .4rem; }
+.evidence-grid .evidence-row:not(:last-child) { border-bottom: 1px solid var(--rule); }
+.evidence-row[data-highlight="yellow"] { background-color: #fff3cf; }
+.evidence-row[data-highlight="blue"] { background-color: #e8f3fa; }
+.evidence-row[data-highlight="rose"] { background-color: #fae9ee; }
+.evidence-row th, .evidence-row td { border-bottom: 0; }
+.evidence-row th { padding-top: .72rem; }
+.evidence-row-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: .32rem .85rem; }
+.evidence-row-body > p { flex: 1 1 350px; margin-block: .13rem !important; }
+.evidence-row-tools { display: flex; align-items: center; gap: .35rem; margin-left: auto; }
+.evidence-swatches { display: flex; gap: .12rem; align-items: center; }
+.evidence-row-tools .evidence-swatch {
+  display: grid;
+  width: 1.48rem;
+  height: 1.48rem;
+  place-items: center;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+.evidence-swatch::before { content: ''; width: .83rem; height: .83rem; border: 1px solid var(--swatch-border); border-radius: 50%; background: var(--swatch); }
+.evidence-swatch[data-evidence-color="yellow"] { --swatch: #f4d26a; --swatch-border: #80681f; }
+.evidence-swatch[data-evidence-color="blue"] { --swatch: #91c5e7; --swatch-border: #416a84; }
+.evidence-swatch[data-evidence-color="rose"] { --swatch: #e7a7bb; --swatch-border: #94546c; }
+.evidence-row-tools .evidence-swatch:hover { background: #fff7; border-color: var(--swatch-border); }
+.evidence-row-tools .evidence-swatch[aria-pressed="true"] { border-color: var(--swatch-border); background: #fff; }
+.evidence-note-toggle { min-width: 4.9rem; font-size: .76rem; }
+.evidence-note-preview { overflow-wrap: anywhere; white-space: pre-wrap; background: #fff9; box-shadow: inset 2px 0 0 #8091ac; padding: .46rem .58rem; font-size: .81rem; }
+.evidence-note-preview strong { display: block; margin-bottom: .15rem; }
+.evidence-note-editor { display: grid; gap: .35rem; justify-items: start; margin-top: .45rem; }
+.evidence-note-editor label { width: 100%; }
+.evidence-sources { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--rule); }
+@media (max-width: 680px) {
+  .evidence-grid .table-scroll { padding-inline: .35rem; }
+  .evidence-row { display: grid; }
+  .evidence-grid .evidence-row th { width: auto; min-width: 0; padding: .52rem .52rem .12rem; }
+  .evidence-grid .evidence-row td { padding: .12rem .52rem .52rem; }
+  .evidence-row-body > p { flex-basis: 100%; }
+  .evidence-row-tools { margin-left: 0; }
+  .evidence-grid summary .ref { display: block; margin: .16rem 0 0 1rem; }
+}
+
+#present-view {
+  --present-ink: #132840;
+  --present-navy: #142c48;
+  --present-muted: #4c6480;
+  --present-faint: #edf2fa;
+  --present-border: #d7e2ef;
+  --present-light: #d2e5fc;
+  --present-wash: #f4f7fb;
+  color: var(--present-ink);
+  font-family: 'Aptos', 'Segoe UI', system-ui, sans-serif;
+  min-width: 0;
+}
+body:has(#present-view:not([hidden])) #metrics { display: none; }
+#present-view :is(h2, h3, p, figure) { margin: 0; }
+.presentation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  margin-bottom: .75rem;
+  padding: .6rem .85rem;
+  background: #e7eef8;
+  border: 1px solid #d9e3f1;
+  border-radius: .5rem;
+  font-size: .86rem;
+}
+.presentation-actions p { font-weight: 675; }
+.presentation-actions p span { margin-inline: .35rem; color: #758ca8; }
+.presentation-actions > div { display: flex; flex-wrap: wrap; gap: .4rem; }
+.presentation-actions button:last-child { background: var(--present-navy); color: white; border-color: var(--present-navy); }
+.presentation-actions button:last-child:hover { background: #2c4c74; }
+#presentation-editor { padding: 1.2rem; margin-bottom: 1rem; background: white; border: 1px solid var(--present-border); border-radius: .55rem; }
+.presentation-editor-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .65rem; margin-bottom: .9rem; }
+.presentation-editor-header p { color: var(--present-muted); }
+.presentation-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem .9rem; }
+.presentation-field { color: var(--present-muted); font-size: .86rem; font-weight: 650; display: grid; align-content: start; gap: .25rem; }
+.presentation-field > :is(input, textarea, select) { width: 100%; min-width: 0; font-weight: 400; color: var(--present-ink); }
+.presentation-field-decision { grid-column: 1 / -1; }
+.presentation-overview { display: grid; grid-template-columns: minmax(340px, .92fr) minmax(0, 1.28fr); align-items: stretch; gap: .75rem; }
+.presentation-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  padding: clamp(1.2rem, 2.7vw, 2.55rem);
+  min-width: 0;
+  border-radius: .8rem;
+  background: var(--present-navy);
+  color: #fbfdff;
+  overflow-wrap: anywhere;
+}
+.presentation-mission { color: var(--present-light); font-size: .88rem; font-weight: 620; }
+.presentation-mission span { color: #a3c2e7; padding-inline: .28rem; }
+.presentation-hero h2 { font-size: clamp(2rem, 4.1vw, 4rem); font-weight: 710; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance; }
+.presentation-decision { padding-left: .88rem; border-left: 3px solid #6ec6bd; margin-bottom: auto; }
+.presentation-decision h3 { color: #a0e1d7; font-weight: 680; font-size: .95rem; }
+.presentation-decision p { margin-top: .28rem !important; color: #f1f6fe; font-size: clamp(1rem, 1.5vw, 1.25rem); }
+.presentation-decision .presentation-empty { color: var(--present-light); }
+.presentation-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.presentation-empty { color: var(--present-muted); }
+.presentation-hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; border-top: 1px solid #426182; padding-top: .8rem; }
+.presentation-hero-metrics > div { display: grid; align-content: start; gap: .18rem; }
+.presentation-hero-metrics strong { font-size: clamp(1.16rem, 2.15vw, 2.05rem); line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.038em; }
+.presentation-hero-metrics span, .presentation-hero-context { color: var(--present-light); font-size: .82rem; }
+.presentation-map { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: white; border: 1px solid var(--present-border); border-radius: .8rem; overflow: hidden; min-width: 0; }
+.presentation-map-title { padding: .85rem 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .2rem .5rem; }
+.presentation-map-title h3 { font-size: 1rem; }
+.presentation-map-title span { color: var(--present-muted); font-size: .83rem; font-variant-numeric: tabular-nums; }
+#presentation-map-canvas { display: block; width: 100%; height: 100%; min-height: 340px; max-height: 590px; min-width: 0; background: var(--present-faint); cursor: default; touch-action: auto; }
+.presentation-map figcaption { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: .55rem 1rem; border-top: 1px solid var(--present-border); font-size: .78rem; color: var(--present-muted); }
+.presentation-map figcaption span { display: flex; align-items: center; gap: .3rem; }
+.presentation-map figcaption span:last-child { margin-left: auto; }
+.presentation-benchmarks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .8rem 0; border: 1px solid var(--present-border); background: white; border-radius: .6rem; }
+.presentation-benchmarks > div { padding: .95rem 1.2rem; min-width: 0; }
+.presentation-benchmarks > div + div { border-left: 1px solid var(--present-border); }
+.presentation-benchmarks span { color: var(--present-muted); font-size: .86rem; font-weight: 650; }
+.presentation-benchmarks strong { display: block; margin: .13rem 0; color: var(--present-ink); font-size: clamp(1.25rem, 2.3vw, 2rem); line-height: 1.13; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.presentation-benchmarks p { font-size: .85rem; color: var(--present-muted); }
+.presentation-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.presentation-details > section { min-width: 0; border: 1px solid var(--present-border); border-radius: .6rem; padding: 1rem 1.15rem; background: white; }
+.presentation-details h2 { font-size: 1.13rem; margin-bottom: .6rem !important; }
+.presentation-details :is(h3, p):not(:first-child) { margin-top: .45rem !important; }
+.presentation-alternative + .presentation-alternative { border-top: 1px solid var(--present-border); margin-top: .75rem; padding-top: .75rem; }
+.presentation-alt-totals { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin-top: .24rem; color: var(--present-muted); font-size: .84rem; font-weight: 630; }
+.presentation-alert { color: #a13b30; }
+.presentation-table { margin-top: .55rem; width: 100%; }
+.presentation-table :is(th, td) { padding: .4rem; overflow-wrap: anywhere; }
+.presentation-table td small, .presentation-table th small { color: var(--present-muted); font-size: .76rem; font-weight: 500; }
+.presentation-details .presentation-evidence { grid-column: 1 / -1; }
+.presentation-evidence-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+#presentation-map-print { display: none; }
+.presentation-evidence-item { padding: .75rem; border: 1px solid var(--present-border); border-left: 4px solid #c8942c; border-radius: .3rem; background: #fbfcfe; min-width: 0; overflow-wrap: anywhere; }
+.presentation-evidence-item:is([data-evidence-color="blue"], [data-evidence-color="sky"]) { border-left-color: #477bb8; }
+.presentation-evidence-item:is([data-evidence-color="pink"], [data-evidence-color="rose"]) { border-left-color: #b7607b; }
+.presentation-evidence-item:is([data-evidence-color="mint"], [data-evidence-color="green"], [data-evidence-color="teal"]) { border-left-color: #0c8275; }
+.presentation-ref { color: var(--present-muted); font-size: .77rem; }
+.presentation-evidence-note { margin-top: .6rem; padding: .46rem .55rem; background: var(--present-faint); }
+.presentation-evidence-note span { color: var(--present-muted); font-weight: 670; font-size: .76rem; }
+.presentation-evidence-note p { margin-top: .15rem !important; }
+#present-view:is(:fullscreen, .presentation-overlay) { background: var(--present-wash); overflow: auto; padding: clamp(.75rem, 2.2vw, 2.25rem); }
+#present-view.presentation-overlay { position: fixed; inset: 0; z-index: 1000; }
+#present-view:is(:fullscreen, .presentation-overlay) .presentation-actions { position: sticky; top: 0; z-index: 2; }
+@media (max-width: 950px) {
+  .presentation-overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .presentation-hero { padding: 1.05rem; }
+  .presentation-evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 735px) {
+  .presentation-overview, .presentation-details { grid-template-columns: minmax(0, 1fr); }
+  #presentation-map-canvas { height: 340px; min-height: 0; }
+  .presentation-benchmarks > div { padding: .75rem; }
+}
+@media (max-width: 480px) {
+  .presentation-field-grid, .presentation-evidence-grid, .presentation-benchmarks { grid-template-columns: minmax(0, 1fr); }
+  .presentation-benchmarks > div + div { border-left: 0; border-top: 1px solid var(--present-border); }
+  .presentation-actions button { font-size: .78rem; }
+  #presentation-map-canvas { height: 300px; }
+}
+@media print {
+  @page { margin: .45in; }
+  body:has(#present-view:not([hidden])) { background: white; }
+  body:has(#present-view:not([hidden])) > .masthead { display: none; }
+  body:has(#present-view:not([hidden])) main { margin: 0; max-width: none; padding: 0; }
+  #present-view .presentation-actions, #presentation-editor { display: none !important; }
+  #present-view { print-color-adjust: exact; -webkit-print-color-adjust: exact; font-size: 10pt; }
+  .presentation-overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .4rem; }
+  .presentation-hero { background: #edf2f9; border: 1px solid #d7e2ef; color: var(--present-ink); gap: .6rem; padding: .7rem; }
+  .presentation-hero h2 { font-size: 23pt; }
+  .presentation-decision h3, .presentation-decision p, .presentation-hero-context, .presentation-hero-metrics span, .presentation-mission, .presentation-mission span { color: var(--present-ink); }
+  .presentation-decision p { font-size: 10.5pt; }
+  #presentation-map-canvas { display: none; }
+  #presentation-map-print { display: block; width: 100%; height: auto; }
+  .presentation-benchmarks { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: .5rem; }
+  .presentation-benchmarks > div { border-top: 0; padding: .55rem; }
+  .presentation-benchmarks > div + div { border-left: 1px solid var(--present-border); }
+  .presentation-benchmarks strong { font-size: 13pt; }
+  .presentation-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+  .presentation-evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .presentation-details > section { padding: .55rem; }
+  .presentation-overview, .presentation-benchmarks, .presentation-details > section:not(.presentation-evidence), .presentation-evidence-item { break-inside: avoid; }
+  .presentation-table { font-size: 8.5pt; }
+  .presentation-table th { white-space: normal; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity"><span class="mark" aria-hidden="true">M4</span><div><h1>Egress planner</h1><p>Beaver Stadium · 45-minute exit · T2 Quiet zone</p></div></div>
+    <div class="file-actions"><span id="save-status" role="status"></span><button id="import" type="button">Import JSON</button><button id="export" type="button">Export JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+  </header>
+  <main>
+    <section class="scenario-bar" aria-label="Scenario controls">
+      <div class="scenario-select"><label for="scenario">Scenario</label><select id="scenario"></select><button id="fork" type="button">Duplicate</button><button id="new-scenario" type="button">New from baseline</button></div>
+      <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
+    </section>
+    <div id="metrics" class="metrics" aria-label="Scenario metrics"></div>
+    <section id="map-view" class="view map-workspace" aria-label="Egress map and map editor">
+      <div class="map-panel">
+        <div class="map-toolbar"><div><h2>Deployment map</h2><p id="map-mode">Drag a marker to reposition it.</p></div><div class="map-tools"><button id="fit" type="button" title="Fit map">Fit</button><button id="junctions" type="button">Junctions</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="map-png" type="button">Save PNG</button></div></div>
+        <div class="map-frame"><canvas id="map-canvas" tabindex="0" aria-label="Illustrative coverage map. In placement mode, press Enter here to place at map center."></canvas></div>
+        <div class="map-legend"><span><i class="key owned"></i>Baseline</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Private footprint</span><span><i class="line gap"></i>Outside footprint</span><label class="check"><input id="show-rings" type="checkbox" checked> Footprints</label></div>
+        <div class="power-strip"><label class="check"><input id="battery-drill" type="checkbox"> Battery-only drill</label><label class="check" for="drill-at">Start minute <input id="drill-at" type="number" min="0" max="240" step="any" value="0"></label><span id="power-summary"></span><button id="open-power" type="button">Edit tower power</button></div>
+        <div class="timeline"><button id="play" type="button">Play</button><label for="elapsed">Egress minute <strong id="elapsed-text">0 / 45</strong></label><input id="elapsed" type="range" value="0" min="0" step="0.25" max="45"><span id="timeline-status"></span></div>
+        <p class="map-caption" id="map-caption"></p>
+        <div id="coverage-context"></div>
+        <div id="road-distance-context"></div>
+      </div>
+      <aside class="editor" aria-label="Map controls">
+        <details open><summary>Assets <span id="asset-count"></span></summary><div class="details-body"><div class="pair"><select id="asset-picker" aria-label="Select an asset"></select><button id="duplicate-asset" type="button" title="Duplicate selected asset">Copy</button></div><div id="asset-fields"></div><div class="pair add-row"><select id="asset-kind" aria-label="Asset to place"><option value="outdoor">Outdoor small cell</option><option value="trailer">15 m towable trailer</option><option value="indoor">Indoor small cell</option><option value="custom">Custom coverage node</option><option value="marker">Map marker</option></select><button id="add-asset" type="button">Place</button></div></div></details>
+        <details id="tower-power-editor"><summary>Tower power</summary><div class="details-body" id="power-fields"></div></details>
+        <details open><summary>Routes <span id="route-count"></span></summary><div class="details-body" id="route-fields"></div></details>
+        <details><summary>Scenario settings</summary><div class="details-body" id="scenario-fields"></div></details>
+      </aside>
+    </section>
+    <section id="compare-view" class="view content-view" hidden></section>
+    <section id="cost-view" class="view content-view" hidden></section>
+    <section id="data-view" class="view content-view" hidden></section>
+    <section id="present-view" class="view" aria-label="Presentation" hidden></section>
+  </main>
+  <footer><span>ASEEL v3.1 · Team planning workspace</span><span>Layout and results stay in this browser unless exported.</span></footer>
+  <script>window.ASEEL_PACKET = {
+  catalog: [
+    { id: "indoor-cell", name: "Indoor CBRS small cell + mount", upfront: 4500, monthly: 0, perGame: 0, description: "Per cell. About 25 m in a full bowl. Needs power and backhaul. About 15 min on a pre-wired port." },
+    { id: "outdoor-cell", name: "Outdoor CBRS small cell + 6 m tripod", upfront: 9000, monthly: 0, perGame: 0, description: "Per cell. Includes a 10-hour battery. About 250 m in open lots. Two people need about 20 min to set it up. Provide backhaul separately." },
+    { id: "towable-trailer", name: "15 m towable mast trailer", upfront: 85000, monthly: 0, perGame: 0, description: "Per complete trailer. The packet configuration needs a diesel generator, which makes that configuration incompatible with Twist T2." },
+    { id: "mimo-upgrade", name: "4×4 MIMO radio upgrade", upfront: 6000, monthly: 0, perGame: 0, description: "Per sector. About +50% downlink and +30% uplink for that sector with capable devices." },
+    { id: "reaim", name: "Re-aim or re-tilt sector antenna", upfront: 400, monthly: 0, perGame: 0, description: "Per sector per operation, about one hour. Budget $400 per sector as game-day service if repeated before each game." },
+    { id: "wifi-calling", name: "Enable Wi-Fi calling in device profile", upfront: 0, monthly: 0, perGame: 0, description: "No equipment cost. Add technician or IT labor separately. The packet estimates two hours per 100 devices." },
+    { id: "gateway-port", name: "Radio gateway interface port", upfront: 2500, monthly: 0, perGame: 0, description: "Per interface port. Bridges one radio channel into responder push-to-talk. Check the gateway’s seven unoccupied talk-group slots." },
+    { id: "handheld-radio", name: "DMR or UHF handheld radio", upfront: 350, monthly: 0, perGame: 0, description: "Per handset. About 10 minutes of training. Verify channel authorization, interoperability and measured road coverage." },
+    { id: "rugged-lte", name: "Rugged LTE push-to-talk handset", upfront: 650, monthly: 15, perGame: 0, description: "Per device. Supports CBRS and carrier LTE. Includes a listed $15 per-device monthly service fee in the comparison." },
+    { id: "vehicle-router", name: "In-vehicle LTE router + roof antenna + priority SIM", upfront: 1400, monthly: 40, perGame: 0, description: "Per vehicle, installed. About +8 dB versus a handset inside a vehicle. Verify how responder PTT connects to the equipped router." },
+    { id: "leo-terminal", name: "Portable LEO satellite terminal", upfront: 2000, monthly: 250, perGame: 0, description: "Per terminal. About 100/15 Mbps down/up. Packet gives at least 30/5 Mbps in heavy rain. Cover mounting, power, sky view and network integration." },
+    { id: "failover-router", name: "Automatic failover router", upfront: 1800, monthly: 0, perGame: 0, description: "Per router. Switches backhaul in under 60 seconds without an operator." },
+    { id: "battery-pack", name: "Lithium battery pack, 5 kWh", upfront: 4000, monthly: 0, perGame: 0, description: "Per pack. Silent. Recharge from shore power or solar. Usable energy can differ from nameplate capacity." },
+    { id: "solar-array", name: "Folding solar array, 1 kW", upfront: 2500, monthly: 0, perGame: 0, description: "Per array. About 4 kWh produced on a sunny day, with little generation in storms." },
+    { id: "diesel-generator", name: "Diesel generator, 7 kW", upfront: 5500, monthly: 0, perGame: 0, description: "Per generator. Needs a pre-game load test. Adding one violates Twist T2. Fuel cost is unspecified." },
+    { id: "body-camera", name: "Body-worn LTE camera", upfront: 900, monthly: 20, perGame: 0, description: "Per camera. Streams 720p at roughly 2 Mbps uplink. Service is $20 per month per camera." },
+    { id: "location-app", name: "Responder location-sharing app", upfront: 0, monthly: 5, perGame: 0, description: "Per device. Sends a GPS pin with every push-to-talk call or photo. Only the monthly fee is listed." },
+    { id: "technician", name: "Technician labor", upfront: 85, monthly: 0, perGame: 0, description: "Per hour. Apply $85/hour to one-time work or game-day labor according to when it occurs. Volunteers cost $0 and may be trained for up to 15 minutes." },
+  ],
+  sections: [
+    {
+      title: "M4 · The 45-minute exit",
+      ref: "Printed pp. 3, 5–6 · Mission card and Data A, D, E",
+      rows: [
+        ["Operational problem", "Responder vehicles leave the stadium area after the game and work roads and intersections up to 4 km away, beyond normal Baseline coverage."],
+        ["Two priority intersections", "Park Ave / Fox Hollow Rd and Park Ave / University Dr. Public-network priority was in use when dispatch lost voice contact for 3–6 minutes at each of two delayed crashes. Data A gives no individual crash distance."],
+        ["Last season · 7 home games", "19 incidents on egress roads, 15 with an out-of-coverage report, 14.8 minutes average dispatch-to-first-responder arrival."],
+        ["Fleet", "14 police and EMS vehicles currently use responder handheld phones. All 14 lack an external antenna."],
+        ["Voice fallback", "Public priority measured 81% voice call success 1–4 km out and 92% on lots and roads within 1 km. The stated 1–4 km figure corresponds to 19 failures per 100 attempts in the same measured conditions."],
+        ["Keep the measures distinct", "15 ÷ 19 is the share of egress incidents with out-of-coverage reports. Use the measured public-priority call success for call reliability and the 14.8-minute figure for response time."],
+      ],
+    },
+    {
+      title: "T2 · Quiet zone",
+      ref: "Printed pp. 2–3, 6, 8–9 · Shared limits, Twist card and prices",
+      rows: [
+        ["Twist", "No combustion generators may be added. The four existing Baseline trailers already have batteries and diesel backup."],
+        ["Budget", "$100,000 up front. Estimate operating cost for one home game separately. Per-game cost is monthly service ÷ 3 plus game-day labor, consumables and other per-game charges."],
+        ["Existing system", "Retain the Baseline. Add to it, reconfigure it or adjust its operating procedures."],
+        ["Siting", "Temporary stadium and lot installations only. Use legal spectrum and avoid jamming and interference."],
+        ["Timing and weather", "Install additions before gates open. Remove them within three hours after the game. Plan for rain, wind and temperatures to −5 °C."],
+        ["External purchases or rentals", "Use the packet prices for listed items. For other items, state a price and provide its source. Include the priced unit, fees and labor assumptions in the budget."],
+        ["Evidence", "Back claims with a packet number or a justified and clearly stated assumption. Test the routes and dispatch workflow before claiming an improvement."],
+      ],
+    },
+    {
+      title: "Compare the design options",
+      ref: "Printed pp. 5–6, 8 · Data A, B, D, E and prices",
+      rows: [
+        ["Equip all 14 vehicles", "14 × $1,400 = $19,600 installed. 14 × $40 ÷ 3 = $186.67 per game for service. The package gives about +8 dB of link gain under the stated comparison. Measure dispatch PTT through the router, including handoffs, before assigning a new call success rate."],
+        ["Target the two crash intersections", "Two outdoor CBRS cells cost $18,000 for the cells and included batteries. Their nominal open-lot radius is 250 m each. Confirm site access, power runtime, road coverage, backhaul, spectrum coordination and continuity beyond the intersections."],
+        ["Bridge authorized radios", "14 handhelds and one interface port cost 14 × $350 + $2,500 = $7,400 before added network or installation work. Coverage, channel availability, interoperability and connection into dispatch need validation."],
+        ["Vehicle + fixed hotspot hybrid", "All 14 vehicle kits plus two outdoor cells come to $37,600 up front before backhaul, integration or additional labor. Router service is $186.67 per game before other costs."],
+        ["Route measurement plan", "Measure successful dispatch calls and road coverage at both intersections and along each egress route. Log total attempts, failed setups and early drops. Compare same-route tests at game-day congestion and check vehicle-to-dispatch end to end."],
+        ["Response-time estimate", "Mileage, traffic and recovery time affect arrival. For a conditional estimate, state how often lost comms affect dispatch and how many minutes the intervention saves on those incidents. Use the observed 14.8-minute average as the baseline."],
+      ],
+    },
+    {
+      title: "Baseline infrastructure",
+      ref: "Printed pp. 2, 6 · Baseline System and Data D, E",
+      rows: [
+        ["Trailer locations", "T1 west lots, T2 north lots, T3 northeast lots near Park Ave and T4 east/south lots. Each trailer points three sectors toward the stadium and adjacent lots. The label T2 here is the Baseline trailer ID."],
+        ["Network and capacity", "Four 15 m CBRS LTE trailers on 3.55–3.7 GHz, with 12 sectors total. Each sector uses a downlink-heavy 20 MHz TDD LTE channel with 2×2 MIMO. The system supports about 300 responder devices and 60 simultaneous voice calls."],
+        ["Loaded throughput", "About 45 Mbps down and 9 Mbps up per sector, shared by all devices on the sector. Public priority uplink is capped at about 1 Mbps per device and video is unreliable."],
+        ["Nominal radio ranges", "About 600 m in lots when a baseline 15 m mast is raised and 200 m when it is lowered to 3 m. These measured planning figures apply to the lots. Road geometry and signal conditions require separate assumptions."],
+        ["Traffic demand", "About 0.03 Mbps per active PTT talker, 2 Mbps uplink per 720p video, 4 Mbps per 1080p video and 3 MB for one photo with location pin."],
+        ["Backhaul", "Each raised trailer typically has a 300 Mbps line-of-sight microwave link to the stadium core. GEO backup is about 50 Mbps down / 10 Mbps up and can drop in heavy cloud or rain. Public cellular is the further fallback."],
+        ["Power", "About 1.5 kW per trailer. Each trailer carries a 3 kWh battery, about two hours at nominal load, and an existing diesel generator. Lot light-pole circuits supply shore power on game day and are cut during lightning delays."],
+        ["Lightning policy", "Structures taller than 10 m must come down when lightning is within 10 km and stay down until 30 min after the last strike. Equipment at or below 6 m may remain up."],
+        ["Gateway", "12 radio talk-group slots, five in use for police, fire, EMS, medical and command. One added interface port per additional bridged radio channel."],
+        ["Interference", "About 30% of the bowl has overlapping sectors on the same channel. Coverage radius and delivered throughput can vary with SINR and congestion."],
+      ],
+    },
+    {
+      title: "Incident log and signal survey",
+      ref: "Printed pp. 5–6 · Data A, B, E",
+      rows: [
+        ["Bowl and concourses", "212 incidents, 6.5 min average, 88 comms issues, 41% of bowl calls failed. Lower seating accounted for 61% of bowl incidents. Lower seating or tunnels originated 74% of failed bowl calls."],
+        ["Tunnels and first-aid rooms", "37 incidents, 5.0 min average and 21 comms issues."],
+        ["Tailgating lots", "164 incidents, 11.2 min average, 9 min spent locating, and 47 failed video uploads. Up to six responders tried uploading live video in one lot sector."],
+        ["Lot incident counts", "North-1 9 · North-2 12 · East-1 15 · East-2 58 · East-3 10 · East-4 57 · South-1 0 · West-1 3."],
+        ["Signal · empty / full / full SINR", "Lots −82 / −88 dBm / 14 dB. Upper seats −95 / −109 dBm / 4 dB. Lower seats −101 / −117 dBm / 1 dB. Tunnels/first aid −112 / −121 dBm / −2 dB."],
+        ["Road signal survey", "With an empty stadium, baseline private LTE on egress roads 1–4 km away measured −108 to −125 dBm. Data B gives no full-stadium road signal or SINR. Public-priority call percentages in Data E describe a different network."],
+        ["Signal thresholds", "The packet says voice and data become unreliable below about −110 dBm or SINR below about 3 dB."],
+        ["Public-priority voice", "92% success in lots and on roads within 1 km, 70% in the bowl and 81% on roads 1–4 km out."],
+      ],
+    },
+    {
+      title: "Staff and site assets",
+      ref: "Printed pp. 5–6 · Data C, D",
+      rows: [
+        ["Staff survey", "Of 650 non-responder staff, 38% had an unsupported private-network band, 27% abandoned or failed eSIM setup, and 35% connected. 61% prefer dedicated simple devices. Average training time available is 15 min."],
+        ["Staff radios", "410 ushers and parking leads are issued university UHF handsets on Event Staff channels 1–4. Those channels currently have no responder gateway bridge."],
+        ["Stadium Wi-Fi", "The concourses, four first-aid rooms and six tunnel control points have wired-backhaul Wi-Fi. Responder phones support Wi-Fi calling and their current profile disables it. Bowl public Wi-Fi delivers a median 0.4 Mbps per user."],
+        ["Wired ports", "24 PoE Ethernet ports in the lower concourse, about one per two lower sections."],
+        ["Lot use", "East-2 and East-4 are RV and large-group tailgating lots."],
+      ],
+    },
+    {
+      title: "Game 5 lightning and maintenance",
+      ref: "Printed p. 7 · Data F",
+      rows: [
+        ["5:12–5:15 PM", "Lightning was detected 8 km away. Trailers T2 and T3 lowered their masts. Operations cut shore power. T3 failed to auto-start its generator and drew on a battery at 8%."],
+        ["5:20–5:24 PM", "T2 at 3 m lost microwave backhaul and failed over to GEO. GEO dropped in heavy cloud. Public cellular was congested, T3’s battery ran out and north lots lost responder data from 5:24 PM."],
+        ["5:44–5:50 PM", "The all-clear allowed masts to be raised. A technician started T3 manually at 5:48. T2 microwave and T3 service returned at 5:50, ending the 26-minute outage."],
+        ["Pre-game checks", "T3’s generator load test was skipped, battery charge went unrecorded and the prior night’s charger fault ticket was still open. T1, T2 and T4 passed generator load tests and logged 98%, 96% and 97% battery respectively."],
+      ],
+    },
+    {
+      title: "Scoring definitions",
+      ref: "Printed pp. 8–9 · Definitions",
+      rows: [
+        ["Failed call", "A voice or push-to-talk call that takes more than 5 seconds to connect or drops within the first 60 seconds."],
+        ["Failed data delivery", "A message, photo or video upload that fails to arrive within 30 seconds."],
+        ["Response time", "Dispatch to the first responder on scene."],
+        ["Outage minute", "A minute during which a zone delivers less than 50% of responder data."],
+        ["Cost per game day", "Service, labor and consumables for one home game. Divide monthly fees by three home games per month. Compare up-front capital separately."],
+        ["Budget catalog convention", "A displayed $0 in a fee column means the price list gives no fee there. Add the expected labor, backhaul, consumables, integration or recurring service on separate lines when needed."],
+      ],
+    },
+    {
+      title: "Assignment handoff",
+      ref: "Printed pp. 3, 10–11 · Surprise, deliverables and rubric",
+      rows: [
+        ["Prove one design decision", "Show one choice, two real alternatives and the numbers behind the comparison. Include a site map and Baseline connection, a before/after calculation, the T2 tradeoff, an itemized budget and the top three risks with mitigations."],
+        ["3:00 PM ET surprise", "The organizers announce a surprise event on Saturday. Include a slide showing how the proposal handles it."],
+        ["Slides PDF", "Title plus up to 8 content slides. Put the team code on every slide. General cap is 40 body words per slide, excluding labels and numbers. The decision and twist rows also list individual limits of 80 and 60 words. Use the stricter 40-body-word general cap when drafting."],
+        ["One-page brief PDF", "Use the brief template. Team code in header. Up to 400 words, at least 10 pt. Include the decision, numbers, assumptions and cost."],
+        ["Submission", "By 7:00 PM ET Saturday, December 5. The packet asks for PDF files named with the team code, for example TEAM_Slides.pdf and TEAM_Brief.pdf."],
+        ["Defense and live check", "Sunday pitch 4:00–4:30, followed by 2:00–2:30 of questions. A judge changes one constraint and asks the team to recalculate an exposed number in about a minute. A calculator is permitted."],
+        ["AI-use statement", "On the last slide, state the tools used, what they did and one real place the team disagreed with AI and why. The statement has its own 60-word allowance."],
+        ["Rubric", "Technical soundness 25% · data and constraints 20% · cost and value 15% · innovation 15% · risk and resilience 10% · defense and live check 15%."],
+      ],
+    },
+  ],
+};
+
+window.ASEEL_MAP = {
+  source: "https://www.openstreetmap.org/copyright",
+  note: "Road geometry from © OpenStreetMap contributors, simplified and checked against the Penn State Athletics parking map. M4 crash junctions come from Data A. Sample paths and trailer placements are planning assumptions. Map coordinates are approximate meters east and south of Beaver Stadium.",
+  references: [
+    {"label": "Penn State Athletics football parking map", "url": "https://gopsusports.com/football-parking-zones"},
+    {"label": "PennDOT 511PA football approaches", "url": "https://www.511pa.com/map/page/PSF"},
+    {"label": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright"},
+  ],
+  bounds: [-3350, -4175, 4125, 3500],
+  roads: [
+    {"name": "Allen Road", "points": [[-1142, 1335], [-1033, 1389], [-872, 1550]]},
+    {"name": "Bernel Road", "points": [[-1423, -3011], [-1614, -3476], [-2195, -4130], [-2381, -4284], [-2432, -4390]]},
+    {"name": "Bigler Road", "points": [[-1007, 542], [-687, 703], [-209, 1046], [-136, 1064], [24, 1053], [58, 1033]]},
+    {"name": "Curtin Road", "points": [[188, -21], [-783, 1316], [-831, 1507], [-1042, 1733], [-1121, 1734], [-1216, 1825]]},
+    {"name": "East Beaver Avenue", "points": [[-358, 2073], [470, 1267]]},
+    {"name": "East Branch Road", "points": [[1824, 2997], [1847, 2820], [2001, 2393], [1994, 2314], [1892, 2039], [1886, 1966], [1933, 1863], [2026, 1751], [2063, 1680], [2100, 1467], [2155, 1346], [2289, 1170], [2477, 1016], [2733, 756], [2972, 603], [3012, 555], [3052, 456], [3117, 354]]},
+    {"name": "East College Avenue", "points": [[2161, 134], [1899, 316], [1437, 597], [437, 1087], [239, 1257]]},
+    {"name": "East College Avenue", "points": [[2161, 134], [2434, -92]]},
+    {"name": "East College Avenue", "points": [[2161, 134], [2434, -92]]},
+    {"name": "East College Avenue", "points": [[3974, -1590], [3485, -1081], [3246, -771]]},
+    {"name": "East College Avenue", "points": [[179, 1312], [-466, 1963]]},
+    {"name": "East College Avenue", "points": [[179, 1312], [239, 1257]]},
+    {"name": "East College Avenue", "points": [[179, 1312], [212, 1308], [239, 1257]]},
+    {"name": "East College Avenue", "points": [[3161, -679], [2434, -92]]},
+    {"name": "East College Avenue", "points": [[3161, -679], [3246, -771]]},
+    {"name": "East College Avenue", "points": [[3161, -679], [3246, -771]]},
+    {"name": "East Park Avenue", "points": [[669, -933], [1065, -1798], [1210, -2026]]},
+    {"name": "East Park Avenue", "points": [[669, -933], [737, -1047], [1047, -1728], [1167, -1944]]},
+    {"name": "East Park Avenue", "points": [[669, -933], [568, -792], [468, -688], [-303, -58], [-411, 60], [-519, 234], [-747, 739], [-1142, 1335]]},
+    {"name": "Fox Hill Road", "points": [[-2139, -2197], [-2243, -2307], [-2242, -2348], [-2213, -2386], [-1423, -3011], [-328, -3841], [210, -4334]]},
+    {"name": "Fox Hollow Road", "points": [[-2139, -2197], [-1733, -1830], [-1227, -1522], [-1134, -1428], [-927, -1139], [-653, -920], [-237, -641], [-158, -536], [-107, -411], [-14, -295]]},
+    {"name": "Hastings Road", "points": [[688, 428], [616, 508], [682, 699], [213, 846], [58, 1033]]},
+    {"name": "Innovation Boulevard", "points": [[1227, -2413], [1115, -2220], [942, -2025], [822, -1934], [587, -1827]]},
+    {"name": "Innovation Boulevard", "points": [[1230, -2399], [1124, -2212], [928, -1995], [828, -1924], [592, -1816]]},
+    {"name": "Mount Nittany Expressway", "points": [[4645, 2484], [3761, 2339], [3546, 2276], [3402, 2206], [3281, 2126], [2965, 1846], [2496, 1218], [2436, 1087], [2426, 990], [2443, 895], [2580, 627], [2610, 535], [2611, 391], [2575, 288], [2505, 191], [2162, -154], [1723, -811], [1615, -938], [1484, -1059], [1333, -1167], [1174, -1250], [846, -1396], [591, -1469], [385, -1497], [175, -1497], [-13, -1475], [-227, -1424]]},
+    {"name": "Mount Nittany Expressway", "points": [[4279, 2397], [3729, 2306], [3474, 2216], [3279, 2093], [2991, 1840], [2907, 1745], [2512, 1208], [2466, 1123], [2448, 1052], [2448, 956], [2466, 884], [2596, 635], [2630, 531], [2632, 409], [2587, 270], [2534, 195], [2247, -90], [2146, -210], [1735, -846], [1622, -991], [1486, -1129], [1325, -1258], [1144, -1371], [992, -1440], [776, -1511], [547, -1552], [305, -1560], [105, -1540], [-93, -1488]]},
+    {"name": "North Atherton Street", "points": [[-776, 2257], [-974, 2113], [-1145, 1887], [-1515, 1609], [-1726, 1394], [-2699, 705]]},
+    {"name": "Orchard Road", "points": [[-219, -673], [-182, -577]]},
+    {"name": "Orchard Road", "points": [[-219, -673], [-226, -724], [-200, -785], [139, -1045], [316, -893], [440, -719], [578, -598], [704, -549], [1227, -442], [1424, -382], [1466, -353], [1506, -235]]},
+    {"name": "Porter Road", "points": [[1130, 749], [1062, 643], [1010, 594], [818, 511], [387, 226], [254, 72], [-14, -295]]},
+    {"name": "Puddintown Road", "points": [[1700, 439], [1566, 223], [1493, 139], [1449, -181], [1506, -235], [1661, -322], [1682, -469], [1873, -674], [2024, -1218], [2078, -1253], [2286, -1315]]},
+    {"name": "Shortlidge Road", "points": [[-887, 952], [-490, 1247]]},
+    {"name": "Shortlidge Road", "points": [[-72, 1569], [-357, 1349]]},
+    {"name": "South Allen Street", "points": [[-466, 1963], [-312, 2118], [293, 2540], [602, 2925], [626, 2980], [641, 3087], [1107, 3662]]},
+    {"name": "South Atherton Street", "points": [[634, 3043], [-121, 2855], [-243, 2772], [-498, 2515]]},
+    {"name": "South Atherton Street", "points": [[634, 3043], [761, 3076], [912, 3087], [1620, 2982], [1922, 3002]]},
+    {"name": "South Atherton Street", "points": [[634, 3043], [926, 3079], [1616, 2972], [1922, 3002]]},
+    {"name": "South Atherton Street", "points": [[1922, 3002], [2661, 3117]]},
+    {"name": "South Atherton Street", "points": [[-776, 2257], [-727, 2283], [-531, 2482]]},
+    {"name": "South Atherton Street", "points": [[-498, 2515], [-531, 2482]]},
+    {"name": "South Atherton Street", "points": [[-498, 2515], [-531, 2482]]},
+    {"name": "Stadium West Road", "points": [[-303, -58], [-210, 26]]},
+    {"name": "Toftrees Avenue", "points": [[-2065, -1512], [-2156, -1421], [-2323, -1353], [-2430, -1275], [-2496, -1258], [-2561, -1270], [-2479, -1267], [-2424, -1286], [-2315, -1365], [-2160, -1427], [-2065, -1512]]},
+    {"name": "Toftrees Avenue", "points": [[-2065, -1512], [-2024, -1632]]},
+    {"name": "Toftrees Avenue", "points": [[-1719, -1820], [-1757, -1782], [-1804, -1768]]},
+    {"name": "Toftrees Avenue", "points": [[-1804, -1768], [-1955, -1720], [-2024, -1632]]},
+    {"name": "Toftrees Avenue", "points": [[-1804, -1768], [-1944, -1736], [-1997, -1690], [-2024, -1632]]},
+    {"name": "University Drive", "points": [[-1145, -68], [-466, 230], [184, 640], [269, 728], [325, 815], [542, 1284]]},
+    {"name": "University Drive", "points": [[592, 1338], [800, 1539], [1067, 1692], [1301, 1987], [1326, 2041], [1336, 2181], [1447, 2382], [1476, 2472], [1486, 2590], [1457, 2740], [1463, 2808], [1501, 2872], [1577, 2943], [1689, 3151], [1693, 3262], [1653, 3376], [1587, 3451], [1314, 3660]]},
+    {"name": "University Drive", "points": [[592, 1338], [542, 1284]]},
+    {"name": "University Drive", "points": [[592, 1338], [542, 1284]]},
+    {"name": "West College Avenue", "points": [[-466, 1963], [-1293, 2790], [-1788, 3343]]},
+    {"name": "West Park Avenue", "points": [[-1142, 1335], [-1761, 2293], [-1823, 2304]]},
+  ],
+  waypoints: [
+    {"id": "stadium", "name": "Beaver Stadium", "x": 0, "y": 0, "note": "Map origin. X increases east and Y increases south."},
+    {"id": "fox", "name": "Park Ave / Fox Hollow Rd", "x": -14, "y": -295, "note": "Data A crash junction. Public-priority dispatch voice contact was lost for 3–6 minutes in each of the two crash cases."},
+    {"id": "university", "name": "Park Ave / University Dr", "x": -507, "y": 211, "note": "Data A crash junction. Public-priority dispatch voice contact was lost for 3–6 minutes in each of the two crash cases."},
+    {"id": "toftrees", "name": "Toftrees Ave", "x": -1719, "y": -1820, "note": "Illustrative checkpoint on the north route."},
+    {"id": "orchard", "name": "Orchard Rd", "x": 468, "y": -688, "note": "Illustrative checkpoint on the east route."},
+    {"id": "hastings", "name": "Hastings Rd", "x": 325, "y": 815, "note": "Illustrative checkpoint on the south route."},
+  ],
+  routes: [
+    {"id": "north", "name": "Fox Hollow north", "points": [{"x": -303, "y": -58, "name": "Stadium west access"}, {"x": -14, "y": -295, "name": "Park Ave / Fox Hollow Rd"}, {"x": -107, "y": -411}, {"x": -125, "y": -443}, {"x": -158, "y": -536}, {"x": -199, "y": -601}, {"x": -237, "y": -641}, {"x": -295, "y": -684}, {"x": -390, "y": -736}, {"x": -603, "y": -884}, {"x": -882, "y": -1099}, {"x": -927, "y": -1139}, {"x": -985, "y": -1205}, {"x": -1148, "y": -1445}, {"x": -1247, "y": -1538}, {"x": -1719, "y": -1820, "name": "Toftrees Ave"}, {"x": -1788, "y": -1874}, {"x": -1969, "y": -2046}, {"x": -2139, "y": -2197, "name": "Fox Hill Rd"}, {"x": -2239, "y": -2298}, {"x": -2245, "y": -2336}, {"x": -2237, "y": -2361}, {"x": -2166, "y": -2425}, {"x": -1836, "y": -2692, "name": "4 km route limit"}]},
+    {"id": "south", "name": "University Drive south", "points": [{"x": -303, "y": -58, "name": "Stadium west access"}, {"x": -363, "y": 3}, {"x": -433, "y": 89}, {"x": -475, "y": 150}, {"x": -507, "y": 211, "name": "Park Ave / University Dr"}, {"x": -412, "y": 261}, {"x": 133, "y": 602}, {"x": 184, "y": 640}, {"x": 243, "y": 697}, {"x": 294, "y": 763}, {"x": 325, "y": 815, "name": "Hastings Rd"}, {"x": 502, "y": 1214}, {"x": 537, "y": 1278}, {"x": 788, "y": 1530}, {"x": 855, "y": 1573}, {"x": 1037, "y": 1668}, {"x": 1067, "y": 1692}, {"x": 1301, "y": 1987}, {"x": 1326, "y": 2041}, {"x": 1336, "y": 2181}, {"x": 1447, "y": 2382}, {"x": 1476, "y": 2472}, {"x": 1486, "y": 2590}, {"x": 1457, "y": 2740}, {"x": 1463, "y": 2808}, {"x": 1486, "y": 2854}, {"x": 1561, "y": 2924}, {"x": 1581, "y": 2950, "name": "4 km route limit"}]},
+    {"id": "east", "name": "Park Avenue east", "points": [{"x": -303, "y": -58, "name": "Stadium west access"}, {"x": -14, "y": -295, "name": "Park Ave / Fox Hollow Rd"}, {"x": 468, "y": -688, "name": "Orchard Rd"}, {"x": 568, "y": -792}, {"x": 669, "y": -933}, {"x": 670, "y": -950}, {"x": 734, "y": -1072}, {"x": 1065, "y": -1798}, {"x": 1210, "y": -2026}, {"x": 1311, "y": -2223}, {"x": 1382, "y": -2331, "name": "Innovation Park approach"}]},
+  ],
+  towers: [
+    {"id": "T1", "name": "T1 · West lots", "x": -190, "y": 153, "note": "Data D west lots. Approximate placement."},
+    {"id": "T2", "name": "T2 · North lots", "x": 62, "y": -537, "note": "Data D north lots. Approximate placement."},
+    {"id": "T3", "name": "T3 · Northeast lots", "x": 365, "y": -422, "note": "Data D northeast lots near Park Avenue. Approximate placement."},
+    {"id": "T4", "name": "T4 · East / south lots", "x": 290, "y": 169, "note": "Data D east/south lots. Approximate placement."},
+  ],
+};
+
+window.ASEEL_EXTERNAL = {
+  quotes: [
+    {
+      id: "weboost-fleet",
+      name: "weBoost Drive Reach Fleet booster",
+      upfront: 524.99,
+      monthly: 0,
+      perGame: null,
+      url: "https://www.weboost.com/products/drive-reach-fleet",
+      source: "weBoost manufacturer store (470254)",
+      date: "2026-12-05",
+      description: "Per vehicle, hardware only. Fourteen kits list for $7,349.86 before installation. Uses 12 V vehicle power and requires professional antenna installation, carrier consent and registration. It amplifies existing signal on listed carrier bands. The listed bands exclude CBRS Band 48. It needs a usable signal outside the vehicle and provides no extra network capacity. Quote installation separately."
+    },
+    {
+      id: "iridium-voice",
+      name: "Iridium GO! exec with GO! exec 25 airtime",
+      upfront: 1618.95,
+      monthly: 109.95,
+      perGame: null,
+      url: "https://explore.predictwind.com/iridium-go-exec",
+      source: "PredictWind hardware and airtime list prices",
+      date: "2026-12-05",
+      description: "Per unit, $1,569 for device and included SIM plus $49.95 service activation. The plan lists 25 minutes of outbound voice and 25 MB monthly. Budget $36.65 per game for service before overages. Candidate for a stopped, open-sky incident lead to reach a staffed dispatch phone via up to two native voice lines. Quote an external antenna and installation separately if operating inside a vehicle. The unit has no verified connection to the scenario's PTT gateway or broadband capacity requirement.",
+      additionalSources: [
+        { label: "Activation, plan and overages", url: "https://help.predictwind.com/en/articles/12806070-go-exec-airtime-plans" },
+        { label: "Iridium device specifications", url: "https://investor.iridium.com/download/2023_Iridium_Annual_Report.pdf#page=28" }
+      ]
+    },
+    {
+      id: "zello-core",
+      name: "Zello Work Core PTT subscription",
+      upfront: 0,
+      monthly: 8,
+      perGame: 0,
+      url: "https://zello.com/pricing/",
+      source: "Zello monthly Core list price",
+      date: "2026-12-05",
+      description: "Per user for software only, on existing compatible devices. At one user per vehicle plus one dispatcher, 15 seats cost $120 per month or $40 per game. Requires working cellular data or Wi-Fi. Confirm authorization, dispatch workflow and any separate gateway or hardware costs. First-responder discounts depend on eligibility and are excluded from the estimate."
+    }
+  ],
+  notes: [
+    "Prices are USD public listings checked December 5, 2026. Allow separately for shipping, taxes, installation, accessories, labor and usage charges where applicable.",
+    "Use ASEEL packet prices for listed equipment. These external items have different scope and do not inherit the packet's installed router gain, priority SIM, satellite backhaul bandwidth or measured call-success results."
+  ]
+};
+</script>
+  <script>'use strict';
+
+const packet = window.ASEEL_PACKET;
+const geography = window.ASEEL_MAP;
+const external = window.ASEEL_EXTERNAL;
+const catalog = [...packet.catalog, ...external.quotes];
+const storageKey = 'aseel-m4-t2-planner-v1';
+const byId = id => document.getElementById(id);
+const clone = value => JSON.parse(JSON.stringify(value));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+const limit = (value, min, max) => Math.min(max, Math.max(min, finite(value, min)));
+const usd = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value);
+const percent = value => value === null ? '—' : `${Math.round(value * 100)}%`;
+const pct1 = value => `${(value * 100).toFixed(1)}%`;
+const km = value => `${(value / 1000).toFixed(2)} km`;
+const on = value => value ? ' checked' : '';
+const choice = (value, text, selected) => `<option value="${escape(value)}"${selected === value ? ' selected' : ''}>${escape(text)}</option>`;
+const safeUrl = value => { try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; } };
+const sourceLink = (url, label) => safeUrl(url) ? `<a href="${escape(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>` : '';
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+const presets = {
+  outdoor: { name: 'Outdoor small cell', radius: 250, height: 6, product: 'outdoor-cell', note: 'Packet open-lot radius. Confirm permitted placement, power, CBRS authorization and live backhaul.' },
+  trailer: { name: '15 m towable trailer', radius: 600, height: 15, product: 'towable-trailer', note: 'The packet-listed trailer requires diesel power and conflicts with Quiet zone as listed.' },
+  indoor: { name: 'Indoor small cell', radius: 25, height: 3, product: 'indoor-cell', note: 'Packet radius in a full bowl. Confirm power and backhaul.' },
+  custom: { name: 'Custom coverage node', radius: 200, height: 6, product: '', note: 'Radius is a planning assumption. Add a source and price on Costs, then link the item here.' },
+  marker: { name: 'Map marker', radius: 0, height: 0, product: '', note: '' },
+};
+
+function assetTemplate(kind, x, y) {
+  return { id: uid(), kind, x, y, ...presets[kind], bearing: 0, sweep: 360, online: true, lowered: false };
+}
+
+function baseline(name = 'Baseline') {
+  return {
+    id: uid(), name, budget: 100000, games: 3, vehicles: 14, duration: 45, minute: 0, drill: false, drillAt: 0, labor: 0, attempts: '', failed: '',
+    note: 'Four existing CBRS trailers plus public-network priority fallback. Confirm route, lightning and power conditions with the event team.',
+    assets: geography.towers.map(tower => ({ ...tower, kind: 'baseline', radius: 600, height: 15, product: '', bearing: 0, sweep: 360, online: true, lowered: false })),
+    routes: geography.routes.map(route => ({ ...clone(route), enabled: true })), quantities: {}, custom: [],
+  };
+}
+
+function starter() {
+  const base = baseline();
+  const fleet = baseline('Fleet roof antennas');
+  fleet.quantities['vehicle-router'] = 14;
+  fleet.note = 'Test 14 installed priority-SIM routers. The packet quotes about +8 dB versus handhelds inside vehicles. Confirm priority provisioning, in-vehicle PTT and dispatch interop at both junctions and through the 4 km run.';
+  const quiet = baseline('Two quiet junction kits');
+  for (const id of ['fox', 'university']) {
+    const site = geography.waypoints.find(point => point.id === id);
+    quiet.assets.push({ ...assetTemplate('outdoor', site.x, site.y), name: `${id === 'fox' ? 'Fox Hollow' : 'University Dr'} cell` });
+  }
+  quiet.quantities['leo-terminal'] = 2;
+  quiet.quantities['failover-router'] = 2;
+  quiet.note = 'Two battery-powered small cells, two portable LEO terminals and two failover routers. The footprints assume working power and backhaul. Confirm approved staging, LTE core reachability, LEO/router power, access and handover. Add staffing and unpriced power needs to the cost sheet.';
+  return { version: 1, active: base.id, scenarios: [base, fleet, quiet] };
+}
+
+function validWorkspace(candidate) {
+  const numeric = value => typeof value === 'number' && Number.isFinite(value);
+  const point = value => value && numeric(value.x) && numeric(value.y);
+  const text = value => typeof value === 'string';
+  const within = (value, min, max) => numeric(value) && value >= min && value <= max;
+  const optionalCount = value => value === '' || (Number.isInteger(value) && value >= 0 && value <= 1000000);
+  const uniqueIds = items => new Set(items.map(item => item.id)).size === items.length;
+  return candidate?.version === 1 && validEvidence(candidate.evidence) && Array.isArray(candidate.scenarios) && candidate.scenarios.length > 0 && candidate.scenarios.length <= 80 && candidate.scenarios.every(s =>
+    s && text(s.id) && text(s.name) && text(s.note) && within(s.budget, 0, 10000000) && within(s.games, 1, 50) && within(s.vehicles, 0, 10000) && within(s.duration, 1, 240) && within(s.minute ?? 0, 0, s.duration) && within(s.drillAt ?? 0, 0, 240) && (s.drill === undefined || typeof s.drill === 'boolean') && validPitch(s.pitch) && within(s.labor ?? 0, 0, 10000) && optionalCount(s.attempts) && optionalCount(s.failed) &&
+    Array.isArray(s.assets) && s.assets.length <= 250 && s.assets.every(a => point(a) && [a.id, a.name, a.kind, a.note, a.product].every(text) && within(a.radius, 0, 12000) && within(a.height, 0, 300) && within(a.sweep, 1, 360) && within(a.bearing, 0, 359) && typeof a.online === 'boolean' && typeof a.lowered === 'boolean' && validPower(a.power)) && uniqueIds(s.assets) &&
+    Array.isArray(s.routes) && s.routes.length <= 50 && s.routes.every(r => r && text(r.id) && text(r.name) && typeof r.enabled === 'boolean' && Array.isArray(r.points) && r.points.length <= 100 && r.points.every(point)) && uniqueIds(s.routes) &&
+    s.quantities && typeof s.quantities === 'object' && !Array.isArray(s.quantities) && Object.values(s.quantities).every(q => within(q, 0, 100000)) &&
+    Array.isArray(s.custom) && s.custom.length <= 100 && s.custom.every(q => q && [q.id, q.name, q.url, q.description].every(text) && [q.upfront, q.monthly, q.perGame].every(cost => cost === null || within(cost, 0, 10000000)) && typeof q.combustion === 'boolean') && uniqueIds(s.custom)
+  ) && uniqueIds(candidate.scenarios);
+}
+
+let storageAvailable = true;
+function loadWorkspace() {
+  try {
+    const previous = JSON.parse(localStorage.getItem(storageKey));
+    if (validWorkspace(previous)) return previous;
+  } catch { storageAvailable = false; }
+  return starter();
+}
+
+let workspace;
+let tab = 'map';
+let selectedAsset = '';
+let selectedRoute = '';
+let selectedPoint = 0;
+let placing = null;
+let elapsed = 0;
+let playing = false;
+let lastTick = 0;
+let animationFrame = 0;
+let drag = null;
+let results = null;
+let powerSnapshot = null;
+let paintedMinute = -1;
+let rings = true;
+const canvas = byId('map-canvas');
+const ctx = canvas.getContext('2d');
+const camera = { x: 0, y: 0, zoom: 1, base: 1, width: 0, height: 0 };
+
+function current() {
+  return workspace.scenarios.find(s => s.id === workspace.active) ?? workspace.scenarios[0];
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(workspace));
+    storageAvailable = true;
+  } catch { storageAvailable = false; }
+  byId('save-status').textContent = storageAvailable ? 'Saved locally' : 'Use Export to save';
+}
+
+function getAsset() { return current().assets.find(a => a.id === selectedAsset); }
+function getRoute() { return current().routes.find(r => r.id === selectedRoute); }
+function activeRadius(asset) { return asset.lowered ? Math.min(200, asset.radius) : asset.radius; }
+
+function footprintAt(point, assets) {
+  return assets.some(asset => {
+    const range = dist(point, asset);
+    if (range > activeRadius(asset)) return false;
+    if (asset.sweep >= 360 || range === 0) return true;
+    const heading = Math.atan2(point.x - asset.x, asset.y - point.y) * 180 / Math.PI;
+    return Math.abs((heading - asset.bearing + 540) % 360 - 180) <= asset.sweep / 2;
+  });
+}
+
+function evaluate(s, power = getScenarioPower(s)) {
+  const available = new Set(power.rows.filter(row => row.available).map(row => row.id));
+  const nodes = s.assets.filter(asset => available.has(asset.id) && activeRadius(asset) > 0);
+  const routes = s.routes.map(route => {
+    const sections = [];
+    let total = 0;
+    let covered = 0;
+    for (let i = 1; i < route.points.length; i++) {
+      const start = route.points[i - 1];
+      const end = route.points[i];
+      const length = dist(start, end);
+      const samples = Math.min(2000, Math.ceil(length / 25));
+      for (let j = 0; j < samples; j++) {
+        const from = interpolate(start, end, j / samples);
+        const to = interpolate(start, end, (j + 1) / samples);
+        const inRange = footprintAt(interpolate(from, to, .5), nodes);
+        sections.push({ from, to, inRange });
+        if (inRange) covered += length / samples;
+      }
+      total += length;
+    }
+    return { ...route, sections, total, covered };
+  });
+  const enabled = routes.filter(route => route.enabled);
+  const total = enabled.reduce((sum, route) => sum + route.total, 0);
+  const covered = enabled.reduce((sum, route) => sum + route.covered, 0);
+  return { routes, total, covered, share: total ? covered / total : null, checkpoints: geography.waypoints.filter(p => p.id === 'fox' || p.id === 'university').map(p => ({ ...p, inRange: footprintAt(p, nodes) })) };
+}
+
+function interpolate(a, b, fraction) { return { x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction }; }
+
+function budget(s) {
+  const mapped = new Map();
+  for (const asset of s.assets) {
+    if (asset.product) mapped.set(asset.product, (mapped.get(asset.product) ?? 0) + 1);
+    if (asset.kind === 'marker') continue;
+    const packs = towerSettings(asset).packs;
+    if (packs) mapped.set('battery-pack', (mapped.get('battery-pack') ?? 0) + packs);
+  }
+  const items = [...catalog, { id: 'recurring-labor', name: 'Recurring technician labor', upfront: 0, monthly: 0, perGame: 85, description: 'Per technician-hour each game, packet p. 8.' }, ...s.custom];
+  for (const id of new Set([...Object.keys(s.quantities), ...mapped.keys()])) {
+    if (!items.some(item => item.id === id)) items.push({ id, name: `Unresolved item (${id})`, upfront: null, monthly: null, perGame: null, description: '' });
+  }
+  const rows = items.map(item => ({ ...item, mapped: mapped.get(item.id) ?? 0, manual: item.id === 'recurring-labor' ? s.labor ?? 0 : s.quantities[item.id] ?? 0 })).map(item => ({ ...item, quantity: item.mapped + item.manual }));
+  const included = rows.filter(row => row.quantity > 0);
+  const sum = field => included.reduce((total, row) => total + row.quantity * (row[field] ?? 0), 0);
+  const upfront = sum('upfront');
+  const monthly = sum('monthly');
+  const perGame = sum('perGame') + monthly / s.games;
+  const combustion = included.filter(row => row.combustion || ['diesel-generator', 'towable-trailer'].includes(row.id));
+  const incomplete = included.filter(row => [row.upfront, row.monthly, row.perGame].some(value => value === null) || (s.custom.some(item => item.id === row.id) && !safeUrl(row.url)));
+  const unpricedAssets = s.assets.filter(a => a.kind === 'custom' && !a.product);
+  return { rows, included, upfront, monthly, perGame, combustion, incomplete, unpricedAssets, remaining: s.budget - upfront, partial: incomplete.length > 0 || unpricedAssets.length > 0 };
+}
+
+function trial(s) {
+  if (s.attempts === '' && s.failed === '') return '—';
+  if (!s.attempts || s.failed === '' || s.failed > s.attempts) return 'Check counts';
+  return `${s.failed}/${s.attempts} (${pct1(s.failed / s.attempts)})`;
+}
+
+function field(label, id, value, options = {}) {
+  const { type = 'text', min, max, step, full, placeholder } = options;
+  const attr = (key, val) => val === undefined ? '' : ` ${key}="${escape(val)}"`;
+  return `<label class="field${full ? ' full' : ''}">${escape(label)}<input id="${id}" type="${type}" value="${escape(value)}"${attr('min', min)}${attr('max', max)}${attr('step', step)}${attr('placeholder', placeholder)}></label>`;
+}
+
+function textArea(label, id, value, rows = 3) {
+  return `<label class="field full">${escape(label)}<textarea id="${id}" rows="${rows}">${escape(value)}</textarea></label>`;
+}
+
+function refresh(drawFields = true) {
+  const s = current();
+  powerSnapshot = getScenarioPower(s, elapsed);
+  results = evaluate(s, powerSnapshot);
+  paintMetrics(s);
+  if (drawFields) {
+    byId('scenario').innerHTML = workspace.scenarios.map(item => choice(item.id, item.name, s.id)).join('');
+    if (tab === 'map') showEditor();
+    if (tab === 'compare') showComparison();
+    if (tab === 'cost') showCosts();
+    if (tab === 'present') showPresentation();
+  }
+  draw();
+}
+
+function paintMetrics(s) {
+  paintedMinute = Math.floor(elapsed);
+  const cost = budget(s);
+  const coveredMetrics = results.share === null ? 'Add a route with at least two points' : `${km(results.covered)} of ${km(results.total)} drawn routes`;
+  const metrics = [
+    ['Private footprint', percent(results.share), `${coveredMetrics}${paintedMinute ? ` · minute ${paintedMinute}` : ''}`, false],
+    ['Upfront', `${cost.partial ? '≥ ' : ''}${usd(cost.upfront)}`, `Known costs · cap ${usd(s.budget)}`, cost.remaining < 0],
+    ['Per game', `${cost.partial ? '≥ ' : ''}${usd(cost.perGame)}`, `Service ÷ ${s.games} games + game costs`, false],
+    ['Quiet zone', cost.combustion.length ? 'Conflict' : 'No added combustion', cost.combustion.length ? 'See the flagged cost items' : 'Applies to added equipment', cost.combustion.length],
+  ];
+  byId('metrics').innerHTML = metrics.map(([label, value, note, warn]) => `<div class="metric"><span>${escape(label)}</span><strong${warn ? ' class="warning"' : ''}>${escape(value)}</strong><small>${escape(note)}</small></div>`).join('');
+}
+
+function showEditor() {
+  const s = current();
+  if (!getAsset()) selectedAsset = s.assets[0]?.id ?? '';
+  if (!getRoute()) selectedRoute = s.routes[0]?.id ?? '';
+  const asset = getAsset();
+  const route = getRoute();
+  byId('asset-count').textContent = s.assets.length;
+  byId('route-count').textContent = s.routes.length;
+  byId('asset-picker').innerHTML = s.assets.length ? s.assets.map(a => choice(a.id, a.name, selectedAsset)).join('') : choice('', 'No assets');
+  byId('duplicate-asset').disabled = !asset || asset.kind === 'baseline';
+  byId('asset-fields').innerHTML = asset ? `<div class="field-grid">
+    ${field('Name', 'a-name', asset.name, { full: true })}
+    ${field('East offset (m)', 'a-x', asset.x, { type: 'number' })}${field('South offset (m)', 'a-y', asset.y, { type: 'number' })}
+    ${asset.kind !== 'marker' ? `${field('Radius (m)', 'a-radius', asset.radius, { type: 'number', min: 0, max: 12000 })}${field('Mast height (m)', 'a-height', asset.height, { type: 'number', min: 0, max: 300, step: 'any' })}
+    ${field('Bearing (° from north)', 'a-bearing', asset.bearing, { type: 'number', min: 0, max: 359 })}${field('Arc width (°)', 'a-sweep', asset.sweep, { type: 'number', min: 1, max: 360 })}
+    <label class="check field full"><input type="checkbox" id="a-online"${on(asset.online)}> Radio and backhaul ready</label>
+    ${asset.kind === 'baseline' ? `<label class="check field full"><input type="checkbox" id="a-lowered"${on(asset.lowered)}> Lower to 3 m (radius up to 200 m)</label>` : `<label class="field full">Linked cost item<select id="a-product">${choice('', 'Select a cost item', asset.product)}${[...catalog, ...s.custom].map(item => choice(item.id, item.name, asset.product)).join('')}</select></label>`}` : ''}
+    ${textArea('Asset notes', 'a-note', asset.note, 2)}</div>
+    <button id="remove-asset" class="subtle remove" type="button">Remove asset</button>` : '<p class="fine">Choose an asset type, then place it on the map.</p>';
+  selectedPoint = Math.max(0, Math.min(selectedPoint, (route?.points.length ?? 1) - 1));
+  const point = route?.points[selectedPoint];
+  const routeResult = results.routes.find(r => r.id === selectedRoute);
+  byId('route-fields').innerHTML = `${route ? `<label class="field">Selected route<select id="route-picker">${s.routes.map(r => choice(r.id, r.name, selectedRoute)).join('')}</select></label>
+    <div class="field-grid">${field('Route name', 'r-name', route.name, { full: true })}
+    <label class="check field full"><input type="checkbox" id="r-enabled"${on(route.enabled)}> Include in map and totals</label></div>
+    <p class="fine">${routeResult?.total ? `${km(routeResult.total)} · ${percent(routeResult.covered / routeResult.total)} in footprint` : 'Add at least two distinct points.'}</p>
+    ${point ? `<label class="field">Waypoint<select id="point-picker">${route.points.map((p, i) => choice(i, `${i + 1}. ${p.name || `(${Math.round(p.x)}, ${Math.round(p.y)})`}`, selectedPoint)).join('')}</select></label>
+    <div class="field-grid">${field('Waypoint name', 'p-name', point.name, { full: true })}${field('East offset (m)', 'p-x', point.x, { type: 'number' })}${field('South offset (m)', 'p-y', point.y, { type: 'number' })}</div>
+    <div class="panel-actions"><button id="point-up" class="subtle" type="button"${selectedPoint === 0 ? ' disabled' : ''}>Earlier</button><button id="point-down" class="subtle" type="button"${selectedPoint === route.points.length - 1 ? ' disabled' : ''}>Later</button><button id="point-delete" class="subtle remove" type="button">Remove point</button></div>` : ''}
+    <div class="panel-actions add-row"><button id="add-point" type="button">Draw point</button><button id="remove-route" class="subtle remove" type="button">Delete route</button></div>` : ''}
+    <button id="new-route" type="button" class="add-row">New route</button>`;
+  byId('scenario-fields').innerHTML = `<div class="field-grid">${field('Scenario name', 's-name', s.name, { full: true })}${field('Upfront cap ($)', 's-budget', s.budget, { type: 'number', min: 0, max: 10000000 })}${field('Games per month', 's-games', s.games, { type: 'number', min: 1, max: 50 })}${field('Vehicles working exit', 's-vehicles', s.vehicles, { type: 'number', min: 0, max: 10000 })}${field('Timeline (minutes)', 's-duration', s.duration, { type: 'number', min: 1, max: 240 })}${textArea('Design and assumptions', 's-note', s.note)}</div>
+    <button id="delete-scenario" class="subtle remove" type="button"${workspace.scenarios.length === 1 ? ' disabled' : ''}>Delete scenario</button>`;
+  byId('battery-drill').checked = s.drill ?? false;
+  byId('drill-at').value = s.drillAt ?? 0;
+  byId('drill-at').disabled = !s.drill;
+  showPowerSettings(asset, s);
+  setMode(placing);
+}
+
+function showComparison() {
+  const s = current();
+  const gearCount = p => (p.quantities['vehicle-router'] ?? 0) + p.assets.filter(a => a.product === 'vehicle-router').length;
+  const summaries = workspace.scenarios.map(p => {
+    const { share, checkpoints } = evaluate(p);
+    const power = getScenarioPower(p);
+    const c = budget(p);
+    const mark = c.partial ? '≥ ' : '';
+    return `<tr><th scope="row" class="name-cell">${escape(p.name)}${p.id === s.id ? '<br><span class="label-chip">Selected</span>' : ''}</th><td class="num">${percent(share)}</td><td>${checkpoints.map(point => `${point.id === 'fox' ? 'Fox Hollow' : 'University Dr'} · ${point.inRange ? 'in' : 'out'}`).join('<br>')}</td><td class="num">${Math.min(gearCount(p), p.vehicles)} / ${p.vehicles}</td><td class="num">${mark}${usd(c.upfront)}</td><td class="num">${mark}${usd(c.perGame)}</td><td>${c.combustion.length ? 'Conflict' : 'No added combustion'}</td><td>${trial(p)}</td><td>Minute ${Number(power.minutes.toFixed(1))}<br>${power.onBattery} on battery · ${power.offline} offline</td></tr>`;
+  }).join('');
+  const rows = results.routes.filter(r => r.enabled).map(r => `<tr><th scope="row">${escape(r.name)}</th><td class="num">${km(r.total)}</td><td class="num">${r.points.length ? km(Math.max(...r.points.map(point => Math.hypot(point.x, point.y)))) : '—'}</td><td class="num">${km(r.covered)}</td><td class="num">${percent(r.total ? r.covered/r.total : null)}</td></tr>`).join('');
+  byId('compare-view').innerHTML = `<section><div class="section-head"><div><h2>Compare scenarios</h2><p class="fine">Private footprint uses each scenario’s saved egress minute and power state. Assess the in-vehicle link separately with field trials.</p></div></div>
+    <div class="table-scroll"><table><thead><tr><th>Scenario</th><th class="num">Private footprint</th><th>Crash junctions</th><th class="num">Vehicles with routers</th><th class="num">Known upfront</th><th class="num">Known per game</th><th>Quiet zone</th><th>Field-trial failures</th><th>Power state</th></tr></thead><tbody>${summaries}</tbody></table></div></section>
+    <section><h2>Decision and validation</h2><p>Start by testing the fleet option along the full routes. It addresses the missing exterior antenna on all 14 vehicles. The packet’s typical +8 dB comparison is a reason to test. Record carrier, location and device, and count calls that take over 5 seconds to connect or drop within 60 seconds.</p>
+    <p>The starter junction kits overlap the baseline footprint. Try taking a nearby trailer offline to test how much local footprint the kits retain. Verify a permitted site, backhaul to the LTE core, power for all equipment, and the in-vehicle connection.</p>
+    <p>The stock towable trailer costs $85,000, has a nominal 600 m lot radius, and requires diesel as listed.</p>
+    <p class="notice">M4 baseline · 19 egress incidents, 15 out-of-coverage reports, 14.8 min mean response, and two 3–6 min dispatch voice gaps. Data E separately reports 81% success for public-priority voice 1–4 km out, equivalent to 19 failures per 100 attempts in that baseline sample. Use matching tests to estimate an upgrade result.</p>
+    <div class="field-grid split-fields">
+    ${field('Trial calls attempted', 's-attempts', s.attempts, { type: 'number', min: 0, max: 1000000 })}${field('Trial calls failed', 's-failed', s.failed, { type: 'number', min: 0, max: 1000000 })}${textArea(`Design notes for ${s.name}`, 's-note', s.note)}</div></section>
+    <section><h2>Test the full 4 km assignment area</h2><p>Data B shows −108 to −125 dBm for private LTE on egress roads with an empty stadium. It gives no full-stadium road signal or SINR. Data E’s 81% success is a full-game measurement of the public-priority fallback.</p>
+    <p>Use the fleet roof antennas to address weak but usable in-vehicle signal. If testing shows congestion or no usable carrier signal, try a separately tested fallback or site a battery-powered cell at the confirmed gap. A 250 m open-lot radius suggests about 500 m along an ideal straight crossing. Verify the actual road footprint and backhaul to dispatch.</p></section>
+    <section>${t3ComparisonCard()}</section>
+    <section><h2>Drawn route breakdown</h2><p class="fine">Distance-weighted route midpoint samples about every 25 m. Selected routes have independent lengths and may share segments. Color indicates geometric footprint from nodes marked in service. Actual RF, capacity, interference, handover, power uptime and response-time improvements need measurements.</p>
+    ${rows ? `<div class="table-scroll"><table><thead><tr><th>Route</th><th class="num">Drawn road length</th><th class="num">Farthest from stadium (straight line)</th><th class="num">In footprint</th><th class="num">Share</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>No routes are included in this scenario.</p>'}</section>`;
+}
+
+function priceCell(value) { return value === null ? 'Quote needed' : usd(value); }
+
+function showCosts() {
+  const s = current();
+  const c = budget(s);
+  const rows = c.rows.filter(q => q.id !== 'recurring-labor').map(q => {
+    const source = q.url ? sourceLink(q.url, q.source || 'Price source') : packet.catalog.some(p => p.id === q.id) ? 'Packet p. 8' : 'Add a price source';
+    const links = (q.additionalSources ?? []).map(item => sourceLink(item.url, item.label)).join(' · ');
+    return `<tr><th scope="row" class="name-cell">${escape(q.name)}<p class="fine">${escape(q.description)}</p><span class="ref">${source}${q.date ? ` · ${escape(q.date)}` : ''}${links ? ` · ${links}` : ''}</span></th><td class="num">${priceCell(q.upfront)}</td><td class="num">${priceCell(q.monthly)}</td><td class="num">${priceCell(q.perGame)}</td><td class="num">${q.mapped}</td><td class="num"><input type="number" aria-label="Additional quantity for ${escape(q.name)}" data-quantity="${escape(q.id)}" min="0" max="100000" step="any" value="${q.manual}"></td><td class="num">${q.quantity}</td></tr>`;
+  }).join('');
+  const custom = s.custom.map(q => `<section><div class="section-head"><h3>${escape(q.name)}</h3><button type="button" class="subtle remove" data-drop-price="${escape(q.id)}">Delete price item</button></div>
+    <div class="field-grid split-fields" data-custom="${escape(q.id)}">
+    ${customField('Item name', 'name', q.name)}${customField('Source URL', 'url', q.url)}${customField('Upfront $ / unit', 'upfront', q.upfront, true)}${customField('Monthly $ / unit', 'monthly', q.monthly, true)}${customField('Per-game $ / unit', 'perGame', q.perGame, true)}
+    <label class="check field"><input type="checkbox" data-custom-field="combustion"${on(q.combustion)}> Adds combustion generator</label><label class="field full">Notes / what the price includes<textarea rows="2" data-custom-field="description">${escape(q.description)}</textarea></label></div></section>`).join('');
+  byId('cost-view').innerHTML = `<section><div class="section-head"><div><h2>Cost sheet</h2><p class="fine">${escape(s.name)} · ${usd(c.monthly)}/month known service · ${usd(Math.abs(c.remaining))} ${c.remaining < 0 ? 'over cap' : 'below cap in known costs'}</p></div><div class="panel-actions"><button id="add-price" class="primary" type="button">Add custom price</button><button id="cost-csv" type="button">Export costs CSV</button></div></div>
+    ${c.combustion.length ? `<p class="notice warn">Quiet zone conflict · ${escape(c.combustion.map(q => q.name).join(', '))}.</p>` : ''}
+    ${c.partial ? `<p class="notice warn">Price or source still needed for ${escape([...c.incomplete.map(q => q.name), ...c.unpricedAssets.map(a => a.name)].join(', '))}.</p>` : ''}
+    <p class="fine">Map-linked assets count automatically. Use Additional for other quantities. For recurring technician time enter hours below. Add delivery, staffing, taxes or extras when relevant.</p>
+    <div class="field-grid split-fields">${field('Technician hours per game ($85/hr)', 's-labor', s.labor || 0, { type: 'number', min: 0, max: 10000, step: 'any' })}</div>
+    <div class="table-scroll"><table><thead><tr><th>Item / source</th><th class="num">Upfront / unit</th><th class="num">Monthly / unit</th><th class="num">Per game / unit</th><th class="num">Mapped</th><th class="num">Additional</th><th class="num">Total qty</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+    ${custom}<section><h3>External price references</h3>${external.notes.map(note => `<p class="fine">${escape(note)}</p>`).join('')}</section>`;
+}
+
+function customField(label, key, value, amount = false) {
+  return `<label class="field">${label}<input data-custom-field="${key}" ${amount ? 'type="number" min="0" max="10000000" step="0.01" placeholder="Quote needed"' : 'type="text"'} value="${escape(value)}"></label>`;
+}
+
+function setMode(mode) {
+  placing = mode;
+  const note = !mode ? 'Drag markers or waypoints. Drag empty space to pan.' : mode.type === 'asset' ? 'Click the map to place the asset. Esc cancels.' : 'Click the map to append a route point. Esc finishes.';
+  byId('map-mode').textContent = note;
+  canvas.classList.toggle('placing', Boolean(mode));
+}
+
+function switchTo(id) {
+  stopPlayback();
+  workspace.active = id;
+  selectedAsset = '';
+  selectedRoute = '';
+  selectedPoint = 0;
+  elapsed = current().minute ?? 0;
+  setMode(null);
+  refresh();
+  save();
+}
+
+function setTab(value) {
+  tab = value;
+  for (const button of document.querySelectorAll('[data-tab]')) {
+    button.classList.toggle('current', value === button.dataset.tab);
+    button.setAttribute('aria-pressed', String(value === button.dataset.tab));
+    byId(`${button.dataset.tab}-view`).hidden = value !== button.dataset.tab;
+  }
+  if (value !== 'map' && playing) { stopPlayback(); save(); }
+  refresh();
+  if (value === 'map') resize();
+}
+
+function download(data, name, mime) {
+  const url = URL.createObjectURL(new Blob([data], { type: mime }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function csvExport() {
+  const s = current();
+  const c = budget(s);
+  const csvCell = value => {
+    const raw = String(value ?? '');
+    const guarded = typeof value === 'string' && /^[\s]*[=+@-]/.test(raw) ? `'${raw}` : raw;
+    return `"${guarded.replace(/"/g, '""')}"`;
+  };
+  const rows = [['Item', 'Quantity', 'Upfront USD/unit', 'Monthly USD/unit', 'Per game USD/unit', 'Source', 'Notes'], ...c.included.map(q => [q.name, q.quantity, q.upfront, q.monthly, q.perGame, q.url || 'ASEEL packet p. 8', q.description]), ['Known total upfront USD', c.upfront], ['Known total monthly USD', c.monthly], ['Known cost per game USD', Number(c.perGame.toFixed(2))], ['Games per month', s.games], ['Upfront cap USD', s.budget], ['Partial pricing', c.partial ? 'Yes' : 'No']];
+  download('\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\r\n'), 'aseel-scenario-costs.csv', 'text/csv;charset=utf-8');
+}
+
+function projection() { return camera.base * camera.zoom; }
+function screen(x, y) { return [camera.width / 2 + (x - camera.x) * projection(), camera.height / 2 + (y - camera.y) * projection()]; }
+function world(x, y) { return { x: (x - camera.width / 2) / projection() + camera.x, y: (y - camera.height / 2) / projection() + camera.y }; }
+
+function resize() {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  camera.width = width;
+  camera.height = height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  setBaseScale();
+  draw();
+}
+
+function setBaseScale() {
+  const [minX, minY, maxX, maxY] = geography.bounds;
+  camera.base = Math.min(Math.max(100, camera.width - 42) / (maxX - minX), Math.max(100, camera.height - 54) / (maxY - minY));
+}
+
+function frameBounds(lowX, lowY, highX, highY) {
+  camera.x = (lowX + highX) / 2;
+  camera.y = (lowY + highY) / 2;
+  camera.zoom = limit(Math.min((camera.width - 76) / (highX - lowX), (camera.height - 67) / (highY - lowY)) / camera.base, .15, 28);
+  draw();
+}
+
+function boundsForScenario(s) {
+  const extra = [...s.assets, ...s.routes.filter(r => r.enabled).flatMap(r => r.points)];
+  const lowX = Math.min(...extra.map(p => p.x), -2440);
+  const highX = Math.max(...extra.map(p => p.x), 2150);
+  const lowY = Math.min(...extra.map(p => p.y), -2960);
+  const highY = Math.max(...extra.map(p => p.y), 2850);
+  return [lowX, lowY, highX, highY];
+}
+
+function fit() { frameBounds(...boundsForScenario(current())); }
+
+function zoom(multiplier, x = camera.width / 2, y = camera.height / 2) {
+  const before = world(x, y);
+  camera.zoom = limit(camera.zoom * multiplier, .15, 28);
+  const after = world(x, y);
+  camera.x += before.x - after.x;
+  camera.y += before.y - after.y;
+  draw();
+}
+
+function roadPath(ctx, points, project) {
+  ctx.beginPath();
+  for (const [i, [x, y]] of points.entries()) {
+    const p = project(x, y);
+    if (!i) ctx.moveTo(...p);
+    else ctx.lineTo(...p);
+  }
+}
+
+function label(ctx, text, x, y, color = '#22324c', bold = true) {
+  ctx.font = `${bold ? 650 : 500} 11px Segoe UI, sans-serif`;
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = '#f6f8fb';
+  ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+function drawGrid(ctx, view, project, scale) {
+  const { width, height, x: centerX, y: centerY } = view;
+  ctx.fillStyle = '#eef2f7';
+  ctx.fillRect(0, 0, width, height);
+  const low = { x: centerX - width / (2 * scale), y: centerY - height / (2 * scale) };
+  const high = { x: centerX + width / (2 * scale), y: centerY + height / (2 * scale) };
+  const spacing = [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 100].find(value => value * scale < 160) ?? 100;
+  ctx.beginPath();
+  for (let x = Math.ceil(low.x / spacing) * spacing; x < high.x; x += spacing) {
+    const [v] = project(x, 0);
+    ctx.moveTo(v, 0);
+    ctx.lineTo(v, height);
+  }
+  for (let y = Math.ceil(low.y / spacing) * spacing; y < high.y; y += spacing) {
+    const [, v] = project(0, y);
+    ctx.moveTo(0, v);
+    ctx.lineTo(width, v);
+  }
+  ctx.strokeStyle = '#dce4ef';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function drawAsset(ctx, asset, project, scale, selected, power) {
+  const [x, y] = project(asset.x, asset.y);
+  const color = power && !power.available ? '#7e8b9f' : asset.kind === 'baseline' ? '#1c628f' : asset.kind === 'marker' ? '#374861' : '#6445ad';
+  ctx.fillStyle = selected ? '#fff' : color;
+  ctx.strokeStyle = selected ? color : '#fff';
+  ctx.lineWidth = selected ? 2.8 : 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x - 5, y - 5, 10, 10, 2);
+  ctx.fill();
+  ctx.stroke();
+  const text = asset.kind === 'baseline' ? (asset.name.match(/^T[1-4]\b/)?.[0] ?? asset.name) : asset.name;
+  if (selected || asset.kind !== 'marker' || scale > .13) label(ctx, text, x + 8, y + (asset.kind === 'baseline' ? 3 : 15), color);
+  if (power?.usingBattery && power.available) {
+    ctx.fillStyle = '#146f59';
+    ctx.fillRect(x - 4, y - 9, 7, 2);
+    ctx.fillRect(x + 3, y - 8.5, 1.5, 1);
+  }
+}
+
+function routePosition(route, fraction) {
+  if (!route.sections.length) return null;
+  let remaining = route.total * fraction;
+  for (const section of route.sections) {
+    const length = dist(section.from, section.to);
+    if (remaining <= length) return { point: interpolate(section.from, section.to, remaining / length), inRange: section.inRange };
+    remaining -= length;
+  }
+  const last = route.sections.at(-1);
+  return { point: last.to, inRange: last.inRange };
+}
+
+function paintScene(ctx, view, s, coverage, power, options = {}) {
+  const { showRings = true, showDistanceGuide = false, selection, routeId, pointIndex, animate = false, minute = 0 } = options;
+  const scale = view.base * view.zoom;
+  const project = (x, y) => [view.width / 2 + (x - view.x) * scale, view.height / 2 + (y - view.y) * scale];
+  const powerById = new Map(power.rows.map(row => [row.id, row]));
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  drawGrid(ctx, view, project, scale);
+  for (const road of geography.roads) {
+    roadPath(ctx, road.points, project);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#d7dfeb';
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fcfdff';
+    ctx.stroke();
+  }
+  if (showDistanceGuide) drawRoadDistanceGuide(ctx, project, scale);
+  if (showRings) for (const a of s.assets) {
+    if (!powerById.get(a.id)?.available || activeRadius(a) <= 0) continue;
+    const [x, y] = project(a.x, a.y);
+    const bearing = (a.bearing - 90) * Math.PI / 180;
+    const half = a.sweep * Math.PI / 360;
+    const tint = a.kind === 'baseline' ? '28,98,143' : '100,69,173';
+    ctx.beginPath();
+    if (a.sweep < 360) ctx.moveTo(x, y);
+    ctx.arc(x, y, activeRadius(a) * scale, bearing - half, bearing + half);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${tint},.10)`;
+    ctx.strokeStyle = `rgba(${tint},.48)`;
+    ctx.lineWidth = a.id === selection ? 1.7 : 1;
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  const routes = coverage.routes.filter(r => r.enabled);
+  for (const route of routes) for (const inRange of [false, true]) {
+    ctx.beginPath();
+    for (const segment of route.sections) if (segment.inRange === inRange) {
+      ctx.moveTo(...project(segment.from.x, segment.from.y));
+      ctx.lineTo(...project(segment.to.x, segment.to.y));
+    }
+    ctx.lineWidth = route.id === routeId ? 4 : 2.5;
+    ctx.strokeStyle = inRange ? '#087d74' : '#c88731';
+    ctx.stroke();
+  }
+  const selected = s.routes.find(route => route.id === routeId);
+  if (selected) for (const [i, point] of selected.points.entries()) {
+    const [x, y] = project(point.x, point.y);
+    ctx.beginPath();
+    ctx.arc(x, y, i === pointIndex ? 4.2 : 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#475c75';
+    ctx.lineWidth = 1.2;
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  const [stadiumX, stadiumY] = project(0, 0);
+  ctx.fillStyle = '#334964';
+  ctx.beginPath();
+  ctx.ellipse(stadiumX, stadiumY, Math.max(7, 108 * scale), Math.max(5, 85 * scale), -.5, 0, Math.PI * 2);
+  ctx.fill();
+  label(ctx, 'Beaver Stadium', stadiumX + Math.max(13, 118 * scale), stadiumY + 5);
+  for (const p of coverage.checkpoints) {
+    const [x, y] = project(p.x, p.y);
+    ctx.beginPath();
+    ctx.moveTo(x, y - 6);
+    ctx.lineTo(x + 6, y);
+    ctx.lineTo(x, y + 6);
+    ctx.lineTo(x - 6, y);
+    ctx.closePath();
+    ctx.fillStyle = '#c45356';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.4;
+    ctx.fill();
+    ctx.stroke();
+    const name = p.id === 'fox' ? 'Park / Fox Hollow' : 'Park / University';
+    const dx = p.id === 'fox' ? 19 : -96;
+    const dy = p.id === 'fox' ? -30 : 22;
+    ctx.beginPath();
+    ctx.moveTo(x, y + (p.id === 'fox' ? -7 : 7));
+    ctx.lineTo(x + (p.id === 'fox' ? 17 : -14), y + dy - 4);
+    ctx.strokeStyle = '#a7626b';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    label(ctx, name, x + dx, y + dy, '#83363e');
+  }
+  for (const a of s.assets) drawAsset(ctx, a, project, scale, a.id === selection, powerById.get(a.id));
+  drawVenueCoverage(ctx, project, scale);
+  // Moving icons show one example vehicle per route at the same fraction of distance.
+  const positions = routes.map(r => routePosition(r, minute / s.duration)).filter(Boolean);
+  if (minute > 0 || animate) for (const {point, inRange} of positions) {
+    const [x, y] = project(point.x, point.y);
+    ctx.beginPath();
+    ctx.roundRect(x - 6, y - 4, 12, 8, 2);
+    ctx.fillStyle = inRange ? '#00524b' : '#79511e';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.4;
+    ctx.fill();
+    ctx.stroke();
+  }
+  const rule = [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20].find(value => value * scale <= 120) ?? 10;
+  const scaleY = view.height - 22;
+  ctx.strokeStyle = '#466180';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(19, scaleY - 3);
+  ctx.lineTo(19, scaleY);
+  ctx.lineTo(19 + rule * scale, scaleY);
+  ctx.lineTo(19 + rule * scale, scaleY - 3);
+  ctx.stroke();
+  label(ctx, rule >= 1000 ? `${rule / 1000} km` : `${rule} m`, 19, scaleY - 9, '#395470');
+  label(ctx, 'N ↑', view.width - 36, 26, '#395470');
+  label(ctx, '© OpenStreetMap contributors', Math.max(85, view.width - 180), view.height - 12, '#405470', false);
+  return positions;
+}
+
+function renderPresentationMap(target, printSize) {
+  const { width, height } = printSize ?? target.getBoundingClientRect();
+  if (!width || !height) return;
+  const dpr = printSize ? 2 : Math.min(devicePixelRatio || 1, 2);
+  target.width = Math.round(width * dpr);
+  target.height = Math.round(height * dpr);
+  const context = target.getContext('2d');
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const s = current();
+  const [x1, y1, x2, y2] = boundsForScenario(s);
+  const view = { width, height, x: (x1 + x2) / 2, y: (y1 + y2) / 2, zoom: 1, base: Math.min(Math.max(50, width - 52) / (x2 - x1), Math.max(50, height - 36) / (y2 - y1)) };
+  const power = getScenarioPower(s);
+  paintScene(context, view, s, evaluate(s, power), power, { minute: s.minute ?? 0 });
+}
+
+function draw() {
+  if (!results || !camera.width || tab !== 'map') return;
+  const s = current();
+  const positions = paintScene(ctx, camera, s, results, powerSnapshot, { showRings: rings, showDistanceGuide: true, selection: selectedAsset, routeId: selectedRoute, pointIndex: selectedPoint, animate: playing, minute: elapsed });
+  byId('elapsed').max = s.duration;
+  byId('elapsed').value = elapsed;
+  byId('elapsed-text').textContent = `${Number(elapsed.toFixed(1))} / ${s.duration}`;
+  byId('play').textContent = playing ? 'Pause' : 'Play';
+  byId('timeline-status').textContent = positions.length ? `${positions.filter(p => p.inRange).length}/${positions.length} sample vehicles in footprint` : 'No active route';
+  paintPowerReadouts(powerSnapshot);
+}
+
+function changeMinute(minute) {
+  const s = current();
+  elapsed = minute;
+  s.minute = minute;
+  const next = getScenarioPower(s, minute);
+  const changed = next.rows.some((row, i) => row.available !== powerSnapshot.rows[i]?.available);
+  powerSnapshot = next;
+  if (changed) results = evaluate(s, next);
+  if (changed || Math.floor(minute) !== paintedMinute) paintMetrics(s);
+  draw();
+}
+
+function tick(timestamp) {
+  if (!playing) return;
+  if (!lastTick) lastTick = timestamp;
+  const s = current();
+  const minute = Math.min(s.duration, elapsed + Math.min(120, timestamp - lastTick) * s.duration / 22000);
+  lastTick = timestamp;
+  if (minute >= s.duration) playing = false;
+  changeMinute(minute);
+  if (!playing) save();
+  if (playing) animationFrame = requestAnimationFrame(tick);
+}
+
+function stopPlayback() {
+  playing = false;
+  cancelAnimationFrame(animationFrame);
+}
+
+function canvasPosition(event) {
+  const bounds = canvas.getBoundingClientRect();
+  return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+}
+
+function closest(points, position, target) {
+  if (!points.length) return -1;
+  const distances = points.map(p => Math.hypot(...screen(p.x, p.y).map((v, i) => v - (i ? position.y : position.x))));
+  const nearest = Math.min(...distances);
+  return nearest <= target ? distances.indexOf(nearest) : -1;
+}
+
+function placeAt(coords) {
+  const point = world(coords.x, coords.y);
+  const s = current();
+    if (placing.type === 'asset') {
+      if (s.assets.length >= 250) return;
+      const asset = assetTemplate(placing.kind, Math.round(point.x), Math.round(point.y));
+      s.assets.push(asset);
+      selectedAsset = asset.id;
+      setMode(null);
+    } else {
+      const route = getRoute();
+      if (!route || route.points.length >= 100) return;
+      const snapped = closest(geography.waypoints, coords, 10);
+      const waypoint = snapped < 0 ? { x: Math.round(point.x), y: Math.round(point.y), name: '' } : { ...geography.waypoints[snapped] };
+      route.points.push(waypoint);
+      selectedPoint = route.points.length - 1;
+    }
+    refresh();
+    save();
+}
+
+canvas.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || !placing) return;
+  event.preventDefault();
+  placeAt({ x: camera.width / 2, y: camera.height / 2 });
+});
+
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  const coords = canvasPosition(event);
+  const s = current();
+  if (placing) { placeAt(coords); return; }
+  const point = world(coords.x, coords.y);
+  const route = getRoute();
+  const assetIndex = closest(s.assets, coords, 10);
+  const pointIndex = closest(route?.points ?? [], coords, 10);
+  if (pointIndex >= 0 && (assetIndex < 0 || event.shiftKey)) {
+    selectedPoint = pointIndex;
+    drag = { target: route.points[pointIndex], start: point, coords };
+  } else if (assetIndex >= 0) {
+    const asset = s.assets[assetIndex];
+    selectedAsset = asset.id;
+    drag = { target: asset, start: point, coords };
+  } else {
+    drag = { start: point, coords };
+  }
+  if (drag.target) drag.origin = { x: drag.target.x, y: drag.target.y };
+  canvas.classList.add('busy');
+  canvas.setPointerCapture(event.pointerId);
+  refresh();
+});
+
+canvas.addEventListener('pointermove', event => {
+  if (!drag) return;
+  const coords = canvasPosition(event);
+  if (drag.target) {
+    const p = world(coords.x, coords.y);
+    drag.target.x = Math.round(drag.origin.x + p.x - drag.start.x);
+    drag.target.y = Math.round(drag.origin.y + p.y - drag.start.y);
+    refresh(false);
+  } else {
+    camera.x -= (coords.x - drag.coords.x) / projection();
+    camera.y -= (coords.y - drag.coords.y) / projection();
+    drag.coords = coords;
+    draw();
+  }
+});
+
+function finishDrag() {
+  if (!drag) return;
+  const edited = Boolean(drag.target);
+  drag = null;
+  canvas.classList.remove('busy');
+  if (edited) { refresh(); save(); }
+}
+
+canvas.addEventListener('pointerup', finishDrag);
+canvas.addEventListener('pointercancel', finishDrag);
+canvas.addEventListener('wheel', event => {
+  if (!event.ctrlKey && !event.altKey) return;
+  event.preventDefault();
+  const p = canvasPosition(event);
+  zoom(event.deltaY < 0 ? 1.23 : 1 / 1.23, p.x, p.y);
+}, { passive: false });
+
+byId('scenario').addEventListener('change', event => switchTo(event.target.value));
+byId('elapsed').addEventListener('input', event => { stopPlayback(); changeMinute(Number(event.target.value)); });
+byId('elapsed').addEventListener('change', save);
+byId('show-rings').addEventListener('change', event => { rings = event.target.checked; draw(); });
+byId('battery-drill').addEventListener('change', event => { current().drill = event.target.checked; refreshAfterEdit(); });
+byId('drill-at').addEventListener('change', event => { current().drillAt = readField(event.target); refreshAfterEdit(); });
+byId('import-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 16000000) throw new Error('too large');
+    const data = JSON.parse(await file.text());
+    if (!validWorkspace(data)) throw new Error('invalid format');
+    workspace = data;
+    showEvidence();
+    switchTo(current().id);
+    if (tab === 'map') fit();
+  } catch {
+    window.alert('Select a valid JSON workspace exported from this planner. Your current scenarios are intact.');
+  } finally {
+    event.target.value = '';
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && placing) setMode(null);
+  if (event.key === 'Enter' && event.target.matches('input[type=text], input[type=number]')) event.target.blur();
+});
+
+const refreshAfterEdit = () => { refresh(); save(); };
+let fieldTimer;
+function scheduleFieldRefresh() {
+  clearTimeout(fieldTimer);
+  fieldTimer = setTimeout(() => {
+    if (document.activeElement?.matches('input[type=text], input[type=number], textarea')) return;
+    refresh();
+  }, 240);
+}
+
+const assetFields = { name: 'name', x: 'x', y: 'y', radius: 'radius', height: 'height', bearing: 'bearing', sweep: 'sweep', note: 'note', lowered: 'lowered', online: 'online', product: 'product' };
+const settingsFields = { name: 'name', budget: 'budget', games: 'games', vehicles: 'vehicles', duration: 'duration', note: 'note', attempts: 'attempts', failed: 'failed', labor: 'labor' };
+
+function readField(input) {
+  if (input.type === 'checkbox') return input.checked;
+  if (input.type !== 'number') return input.value;
+  if (['s-attempts', 's-failed'].includes(input.id) && input.value === '') return '';
+  const value = limit(input.value, input.min === '' ? -100000 : Number(input.min), input.max === '' ? 100000 : Number(input.max));
+  return input.step === 'any' || input.step === '0.01' ? value : Math.round(value);
+}
+
+document.addEventListener('change', event => {
+  const input = event.target;
+  const s = current();
+  const route = getRoute();
+  if (input.id === 'asset-picker') { selectedAsset = input.value; refresh(); return; }
+  if (input.id === 'route-picker') { selectedRoute = input.value; selectedPoint = 0; refresh(); return; }
+  if (input.id === 'point-picker') { selectedPoint = Number(input.value); refresh(); return; }
+
+  const [prefix, key] = (input.id || '').split('-');
+  if (prefix === 'a' && key in assetFields && getAsset()) getAsset()[assetFields[key]] = readField(input);
+  else if (prefix === 'power' && Object.hasOwn(towerDefaults(getAsset() ?? {}), key) && getAsset()) {
+    getAsset().power = { ...getAsset().power, [key]: readField(input) };
+  }
+  else if (prefix === 's' && key in settingsFields) {
+    s[settingsFields[key]] = readField(input);
+    if (key === 'duration') s.minute = elapsed = Math.min(elapsed, s.duration);
+  } else if (prefix === 'r' && route && ['name', 'enabled'].includes(key)) route[key] = readField(input);
+  else if (prefix === 'p' && route?.points[selectedPoint] && ['name', 'x', 'y'].includes(key)) route.points[selectedPoint][key] = readField(input);
+  else if (input.hasAttribute('data-quantity')) {
+    const quantity = readField(input);
+    s.quantities = { ...s.quantities, [input.dataset.quantity]: quantity };
+    input.closest('tr').lastElementChild.textContent = quantity + Number(input.closest('td').previousElementSibling.textContent);
+  } else if (input.hasAttribute('data-custom-field')) {
+    const custom = s.custom.find(q => q.id === input.closest('[data-custom]').dataset.custom);
+    if (!custom) return;
+    custom[input.dataset.customField] = input.type === 'number' && input.value === '' ? null : readField(input);
+  } else return;
+
+  if (input.type === 'checkbox' || input.tagName === 'SELECT') refreshAfterEdit();
+  else {
+    refresh(false);
+    save();
+    scheduleFieldRefresh();
+  }
+});
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const s = current();
+  const route = getRoute();
+  const asset = getAsset();
+  if (button.dataset.tab) { setTab(button.dataset.tab); return; }
+  if (button.hasAttribute('data-t3-comparison')) { openT3ChargeComparison(); return; }
+  if (button.hasAttribute('data-drop-price')) {
+    const id = button.dataset.dropPrice;
+    if (!window.confirm('Delete this custom item and remove its links from this scenario?')) return;
+    s.custom = s.custom.filter(q => q.id !== id);
+    delete s.quantities[id];
+    for (const a of s.assets) if (a.product === id) a.product = '';
+    refreshAfterEdit();
+    return;
+  }
+  switch (button.id) {
+    case 'fit': fit(); return;
+    case 'junctions': frameBounds(-850, -690, 420, 470); return;
+    case 'zoom-in': zoom(1.4); return;
+    case 'zoom-out': zoom(1 / 1.4); return;
+    case 'map-png': canvas.toBlob(blob => { if (blob) download(blob, 'aseel-egress-map.png', 'image/png'); }); return;
+    case 'export': download(JSON.stringify(workspace, null, 2), 'aseel-egress-workspace.json', 'application/json'); return;
+    case 'import': byId('import-file').click(); return;
+    case 'cost-csv': csvExport(); return;
+    case 'open-power': {
+      const editor = byId('tower-power-editor');
+      editor.open = true;
+      editor.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    case 'add-pack': {
+      if (!asset || asset.kind === 'marker') return;
+      const { packs } = towerSettings(asset);
+      asset.power = { ...asset.power, packs: Math.min(100, packs + 1) };
+      break;
+    }
+    case 'play':
+      if (playing) {
+        stopPlayback();
+        save();
+        draw();
+        return;
+      }
+      playing = true;
+      if (elapsed >= s.duration) changeMinute(0);
+      lastTick = 0;
+      animationFrame = requestAnimationFrame(tick);
+      draw();
+      return;
+    case 'fork':
+    case 'new-scenario': {
+      if (workspace.scenarios.length >= 80) return;
+      const next = button.id === 'fork' ? { ...clone(s), id: uid(), name: `${s.name} copy` } : baseline('New baseline option');
+      workspace.scenarios.push(next);
+      switchTo(next.id);
+      return;
+    }
+    case 'delete-scenario':
+      if (workspace.scenarios.length <= 1 || !window.confirm(`Delete ${s.name}?`)) return;
+      workspace.scenarios = workspace.scenarios.filter(item => item.id !== s.id);
+      switchTo(workspace.scenarios[0].id);
+      return;
+    case 'add-asset':
+      canvas.scrollIntoView({ block: 'nearest' });
+      setMode({ type: 'asset', kind: byId('asset-kind').value });
+      return;
+    case 'duplicate-asset':
+      if (!asset || asset.kind === 'baseline' || s.assets.length >= 250) return;
+      selectedAsset = uid();
+      s.assets.push({ ...asset, x: asset.x + 100, id: selectedAsset, name: `${asset.name} copy` });
+      break;
+    case 'remove-asset':
+      if (!asset || !window.confirm(`Remove ${asset.name} from this scenario?`)) return;
+      s.assets = s.assets.filter(a => a !== asset);
+      break;
+    case 'new-route': {
+      if (s.routes.length >= 50) return;
+      const next = { id: uid(), name: `New route ${s.routes.length + 1}`, enabled: true, points: [] };
+      s.routes.push(next);
+      selectedRoute = next.id;
+      selectedPoint = 0;
+      setMode({ type: 'route' });
+      canvas.scrollIntoView({ block: 'nearest' });
+      break;
+    }
+    case 'add-point':
+      setMode(placing?.type === 'route' ? null : { type: 'route' });
+      if (placing) canvas.scrollIntoView({ block: 'nearest' });
+      return;
+    case 'point-delete':
+      if (!route) return;
+      route.points.splice(selectedPoint, 1);
+      break;
+    case 'point-up':
+    case 'point-down': {
+      if (!route) return;
+      const destination = selectedPoint + (button.id === 'point-up' ? -1 : 1);
+      if (destination < 0 || destination >= route.points.length) return;
+      route.points.splice(destination, 0, ...route.points.splice(selectedPoint, 1));
+      selectedPoint = destination;
+      break;
+    }
+    case 'remove-route':
+      if (!route || !window.confirm(`Delete ${route.name}?`)) return;
+      s.routes = s.routes.filter(r => r !== route);
+      setMode(null);
+      break;
+    case 'add-price': {
+      if (s.custom.length >= 100) return;
+      const id = `custom-${uid()}`;
+      s.custom.push({ id, name: 'New external item', upfront: null, monthly: null, perGame: null, combustion: false, url: '', description: '' });
+      refreshAfterEdit();
+      const editor = document.querySelector(`[data-custom="${id}"]`);
+      editor.scrollIntoView({ block: 'center' });
+      editor.querySelector('input').select();
+      return;
+    }
+    default: return;
+  }
+  refreshAfterEdit();
+});
+
+
+function towerDefaults(asset) {
+  const trailer = ['baseline', 'trailer'].includes(asset.kind);
+  return { mode: asset.kind === 'outdoor' ? 'battery' : 'normal', at: 0, load: trailer ? 1.5 : 0, kwh: trailer ? 3 : 0, charge: 100, usable: 100, packs: 0 };
+}
+
+function towerSettings(asset) { return { ...towerDefaults(asset), ...asset.power }; }
+
+function validPower(power) {
+  if (power === undefined) return true;
+  if (!power || typeof power !== 'object' || Array.isArray(power)) return false;
+  const specs = { at: 240, load: 100, kwh: 1000, charge: 100, usable: 100, packs: 100 };
+  return (power.mode === undefined || ['normal', 'battery', 'fail'].includes(power.mode)) && Object.entries(specs).every(([key, max]) => {
+    const value = power[key];
+    return value === undefined || (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max && (key !== 'packs' || Number.isInteger(value)));
+  });
+}
+
+function getTowerPower(asset, scenario, minute = scenario.minute ?? 0) {
+  const { mode, at, load, kwh, charge, usable, packs } = towerSettings(asset);
+  const start = Math.min(mode === 'battery' ? 0 : mode === 'fail' ? at : Infinity, scenario.drill ? scenario.drillAt ?? 0 : Infinity);
+  const usingBattery = minute >= start;
+  const nameplate = kwh + packs * 5;
+  const factor = charge / 100 * usable / 100;
+  const usableKwh = nameplate * factor;
+  const stockOutdoor = asset.kind === 'outdoor' && load === 0 && kwh === 0 && packs === 0;
+  const runtime = stockOutdoor ? 600 * factor : load > 0 ? usableKwh / load * 60 : null;
+  const remaining = usingBattery && runtime !== null ? Math.max(0, runtime - (minute - start)) : runtime;
+  const available = asset.online && (!usingBattery || (remaining !== null && remaining > 0));
+  const status = !asset.online ? 'Radio or backhaul unavailable' : !usingBattery ? 'Normal source' : remaining === null ? 'Battery input needed' : remaining <= 0 ? 'Battery depleted' : 'On battery';
+  return { id: asset.id, name: asset.name, load, kwh: nameplate, usableKwh, runtime, remaining, usingBattery, available, status, stockOutdoor };
+}
+
+function getScenarioPower(scenario, minute = scenario.minute ?? 0) {
+  const rows = scenario.assets.filter(asset => asset.kind !== 'marker').map(asset => getTowerPower(asset, scenario, minute));
+  return { minutes: minute, offline: rows.filter(row => !row.available).length, onBattery: rows.filter(row => row.usingBattery && row.available).length, rows };
+}
+
+function durationLabel(minutes) {
+  if (minutes === null) return 'Unverified';
+  if (minutes > 0 && minutes < .1) return '<0.1 min';
+  if (minutes < 60) return `${Number(minutes.toFixed(1))} min`;
+  return `${Number((minutes / 60).toFixed(2))} h`;
+}
+
+function showPowerSettings(asset, scenario) {
+  const holder = byId('power-fields');
+  if (!asset || asset.kind === 'marker') {
+    holder.innerHTML = '<p class="fine">Select a tower or radio node to edit its battery.</p>';
+    return;
+  }
+  const settings = towerSettings(asset);
+  const powerInput = (label, key, max, step = 'any') => field(label, `power-${key}`, settings[key], { type: 'number', min: 0, max, step });
+  holder.innerHTML = `<p class="fine power-asset-name">${escape(asset.name)}</p><p id="tower-power-live" class="power-reading" aria-live="off"></p>
+    <div class="field-grid"><label class="field full">Power source<select id="power-mode">
+      ${choice('normal', 'Normal source available', settings.mode)}${choice('battery', 'Battery only from minute 0', settings.mode)}${choice('fail', 'Normal source fails during egress', settings.mode)}
+    </select></label>
+    ${settings.mode === 'fail' ? powerInput('Failure starts (min)', 'at', 240) : ''}
+    ${powerInput('Combined site load (kW)', 'load', 100)}${powerInput('Built-in battery (kWh)', 'kwh', 1000)}
+    ${powerInput('Starting charge (%)', 'charge', 100)}${powerInput('Usable energy (%)', 'usable', 100)}
+    ${powerInput('Add-on 5 kWh packs', 'packs', 100, 1)}<div class="field"><span>Pack cost</span><strong>${usd(settings.packs * 4000)}</strong><span>$4,000 each · packet p. 8</span></div></div>
+    <button id="add-pack" type="button"${settings.packs >= 100 ? ' disabled' : ''}>Add 5 kWh pack</button>
+    <p class="fine">${asset.kind === 'outdoor' ? 'The stock outdoor cell has a 10-hour battery rating for the radio. For an expanded site, enter the combined load and battery energy, including any backhaul equipment you intend to power.' : 'Include any backhaul equipment served by this battery in the combined load. Enter usable energy to account for losses or reserve.'}</p>
+    <p class="fine">Footprint ends at depletion. The model applies one starting charge and usable-energy percentage across the built-in battery and added packs, with constant load and no recharge.</p>
+    ${asset.id === 'T3' ? `<div class="t3-power-link"><p class="fine">Data F logged 8% charge at the start of T3’s Game 5 power failure.</p>${t3ComparisonButton()}</div>` : ''}`;
+  paintPowerReadouts(getScenarioPower(scenario));
+}
+
+const t3ComparisonCases = [
+  { id: 'reference-t3-8pct', name: 'T3 drill · 8% as found', charge: 8, usable: 100, labor: 0, note: 'Data F records 8% charge when T3 lost shore power and its existing generator failed to start. 3 kWh × 8% ÷ 1.5 kW gives 9.6 nominal minutes. About nine minutes elapsed in the incident.' },
+  { id: 'reference-t3-pregame', name: 'T3 drill · pregame charge check', charge: 90, usable: 80, labor: 1, note: 'Proposed starting charge of 90% with an assumed 80% usable fraction gives 86.4 minutes at 1.5 kW. Log the charge and load/transfer test before gates open, verify charging again before egress, and resolve the charger fault or use an approved charged spare. The cost includes one assumed technician-hour per game. Quote any repairs or spares separately.' },
+];
+
+function t3ComparisonButton() {
+  const missing = t3ComparisonCases.filter(reference => !workspace.scenarios.some(s => s.id === reference.id)).length;
+  return `<button data-t3-comparison type="button"${workspace.scenarios.length + missing > 80 ? ' disabled' : ''}>${missing ? 'Create' : 'Open'} T3 charge comparison</button>`;
+}
+
+function t3ComparisonCard() {
+  return `<div class="section-head"><div><h2>T3 pregame readiness</h2><p class="fine">Game 5 logged 8% at shore-power loss. The load test was skipped and the charger fault remained open.</p></div>${t3ComparisonButton()}</div>
+    <p>At 1.5 kW, T3’s 3 kWh battery gives 9.6 nominal minutes at 8%. The proposed pregame check uses 90% charge and an assumed 80% usable fraction, for 86.4 minutes. A 45-minute exit plus 30 minutes of reserve requires 1.875 usable kWh at that load.</p>
+    <p>Log the charge and load/transfer test, correct the charger fault or fit an approved charged spare, and check again before egress. The two drill scenarios isolate T3 power with the mast lowered. They assume working radio and backhaul and keep the other towers in service.</p>`;
+}
+
+function openT3ChargeComparison() {
+  const missing = t3ComparisonCases.filter(reference => !workspace.scenarios.some(s => s.id === reference.id));
+  if (workspace.scenarios.length + missing.length > 80) return;
+  for (const reference of missing) {
+    const scenario = baseline(reference.name);
+    scenario.id = reference.id;
+    scenario.minute = 15;
+    scenario.note = `${reference.note} This isolates T3 battery runtime with the mast lowered and working backhaul. Other towers remain in service.`;
+    scenario.labor = reference.labor;
+    const tower = scenario.assets.find(asset => asset.id === 'T3');
+    tower.lowered = true;
+    tower.power = { mode: 'battery', charge: reference.charge, usable: reference.usable };
+    workspace.scenarios.push(scenario);
+  }
+  switchTo(t3ComparisonCases[0].id);
+  setTab('compare');
+}
+
+function paintPowerReadouts(power) {
+  const selected = power.rows.find(row => row.id === selectedAsset);
+  const summary = byId('tower-power-live');
+  if (selected && summary) {
+    const { status, runtime, remaining, usingBattery, available } = selected;
+    summary.textContent = `${status} · ${usingBattery ? `${durationLabel(remaining)} remaining` : `${durationLabel(runtime)} battery runtime`}`;
+    summary.classList.toggle('warning', !available);
+  }
+  byId('power-summary').textContent = `${power.onBattery} on battery · ${power.offline} offline`;
+}
+
+let venueContextVisible = true;
+
+function showCoverageContext() {
+  const panel = byId('coverage-context');
+  if (!panel) return;
+  panel.classList.add('coverage-context');
+  panel.innerHTML = `<div class="coverage-context-head">
+      <div><h3>What covers the stadium?</h3><p>The four lot trailers provide the baseline private LTE. The packet also lists stadium Wi-Fi and public carrier priority.</p></div>
+      <label class="check coverage-venue-toggle"><input type="checkbox" id="coverage-venue-pin"${venueContextVisible ? ' checked' : ''}> Show venue Wi-Fi marker</label>
+    </div>
+    <details class="coverage-context-details">
+      <summary>Network layers and measured performance</summary>
+      <div class="coverage-context-grid">
+        <article class="coverage-private"><h4>Private CBRS LTE</h4><p>The baseline lists four 15 m trailers with three radio sectors each, aimed toward the stadium and lots. The stadium core receives microwave backhaul from the trailers. The packet lists no separate fixed private LTE radio at the stadium.</p>
+          <p>Data B, full stadium. Upper seats measured −109 dBm and 4 dB SINR. Lower seats measured −117 dBm and 1 dB. Tunnels and first-aid areas measured −121 dBm and −2 dB. The packet’s reliability thresholds are about −110 dBm and 3 dB SINR.</p>
+          <p class="ref">Map rings use nominal lot radius. Interior propagation requires separate evidence. Printed pp. 2, 5–6.</p>
+        </article>
+        <article class="coverage-venue"><h4>Venue Wi-Fi</h4><p>Wired-backhaul Wi-Fi reaches concourses, four first-aid rooms, and six tunnel control points. Responder phones support Wi-Fi calling, which is disabled in the current profile. Public bowl Wi-Fi is congested, with a reported median of 0.4 Mbps per user.</p>
+          <p class="ref">The marker shows the venue location. The packet provides no surveyed Wi-Fi boundary. Printed p. 6, Data D.</p>
+        </article>
+        <article class="coverage-public"><h4>Public carrier priority</h4><p>Measured priority voice success at a full game was 92% in lots and on roads within 1 km, 70% in the bowl, and 81% on roads 1–4 km out. The scenario uses this network as a fallback.</p>
+          <p class="ref">The packet reports these success rates by area. Printed p. 6, Data E.</p>
+        </article>
+      </div>
+    </details>`;
+  byId('coverage-venue-pin').addEventListener('change', event => {
+    venueContextVisible = event.currentTarget.checked;
+    draw();
+  });
+}
+
+function drawVenueCoverage(context, project, scale) {
+  if (!venueContextVisible) return;
+  const [x, y] = project(0, 0);
+  const offsetX = Math.max(17, 112 * scale);
+  const offsetY = Math.max(28, 83 * scale);
+  const markerX = x + offsetX;
+  const markerY = y + offsetY;
+  const text = 'Venue Wi-Fi';
+  const ink = '#12675f';
+
+  context.save();
+  context.font = '600 11px Segoe UI, sans-serif';
+  const textWidth = context.measureText(text).width;
+  context.lineCap = 'round';
+  context.strokeStyle = ink;
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(x + Math.max(4, 42 * scale), y + Math.max(4, 37 * scale));
+  context.lineTo(markerX - 6, markerY - 4);
+  context.stroke();
+
+  context.fillStyle = '#f5fffc';
+  context.strokeStyle = '#83b5af';
+  context.beginPath();
+  context.roundRect(markerX - 9, markerY - 9, textWidth + 27, 18, 5);
+  context.fill();
+  context.stroke();
+
+  context.lineWidth = 1.1;
+  context.strokeStyle = ink;
+  for (const radius of [3.3, 5.8]) {
+    context.beginPath();
+    context.arc(markerX, markerY + 3.5, radius, Math.PI * 1.24, Math.PI * 1.76);
+    context.stroke();
+  }
+  context.fillStyle = ink;
+  context.beginPath();
+  context.arc(markerX, markerY + 3, 1, 0, 2 * Math.PI);
+  context.fill();
+  context.textBaseline = 'middle';
+  context.fillText(text, markerX + 9, markerY + .5);
+  context.restore();
+}
+
+const m4DistanceReference = 4000;
+let m4DistanceVisible = false;
+
+function showRoadDistanceContext() {
+  const region = byId('road-distance-context');
+  const junctions = geography.waypoints.filter(point => ['fox', 'university'].includes(point.id));
+  const distances = junctions.map(point => `<li><span>${escape(point.name)}</span><strong>${km(Math.hypot(point.x, point.y))}</strong></li>`).join('');
+
+  region.innerHTML = `<div class="road-distance-heading">
+    <div><h3>Crash sites and the 4 km study area</h3><p>M4 puts responders on roads up to 4 km away. Data A names the two crash junctions and gives no distance for either crash.</p></div>
+    <div class="road-distance-controls"><label class="check"><input id="m4-distance-ring" type="checkbox"${m4DistanceVisible ? ' checked' : ''}> Show 4 km circle</label><button id="m4-distance-fit" type="button">Fit circle</button></div>
+  </div>
+  <p class="road-distance-caption">Approximate straight-line distance from stadium center</p>
+  <ul class="road-distance-junctions">${distances}</ul>
+  <p class="road-distance-caption">The circle measures straight-line distance. Route lengths follow the drawn roads. The circle can guide test-point selection. Radio coverage is shown separately.</p>`;
+
+  const toggle = byId('m4-distance-ring');
+  toggle.addEventListener('change', () => {
+    m4DistanceVisible = toggle.checked;
+    draw();
+  });
+  byId('m4-distance-fit').addEventListener('click', () => {
+    m4DistanceVisible = true;
+    toggle.checked = true;
+    const radius = m4DistanceReference;
+    frameBounds(-radius, -radius, radius, radius);
+  });
+}
+
+function drawRoadDistanceGuide(ctx, project, scale) {
+  if (!m4DistanceVisible) return;
+  const [x, y] = project(0, 0);
+  const radius = scale * m4DistanceReference;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.setLineDash([7, 5]);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#53647f';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = '600 11px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#f3f5f8';
+  ctx.fillStyle = '#334664';
+  ctx.strokeText('4 km from stadium center', x, y - radius - 4);
+  ctx.fillText('4 km from stadium center', x, y - radius - 4);
+  ctx.restore();
+}
+
+const evidenceColors = Object.freeze(['yellow', 'blue', 'rose']);
+const evidenceId = text => text.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const evidenceSections = packet.sections.map((section, index) => ({
+  id: evidenceId(section.title), open: index < 2, ...section,
+  entries: section.rows.map(([label, value]) => ({ id: `${evidenceId(section.title)}/${evidenceId(label)}`, label, value })),
+}));
+const evidenceIds = new Set(evidenceSections.flatMap(section => section.entries.map(entry => entry.id)));
+const evidenceNoteLimit = 3000;
+const evidenceView = { query: '', highlightedOnly: false, showNotes: true, openNotes: new Set() };
+const evidenceSearchText = text => text.normalize('NFKD').replace(/\p{Mark}/gu, '').replace(/[‐‑–—−]/g, '-').toLowerCase();
+
+function validEvidence(evidence) {
+  if (evidence === undefined) return true;
+  if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) return false;
+  return Object.entries(evidence).every(([id, state]) => evidenceIds.has(id) && state &&
+    typeof state === 'object' && !Array.isArray(state) && Object.keys(state).every(key => ['color', 'note'].includes(key)) &&
+    (state.color === undefined || evidenceColors.includes(state.color)) &&
+    (state.note === undefined || (typeof state.note === 'string' && state.note.length <= evidenceNoteLimit)));
+}
+
+function getHighlightState(id) {
+  return Object.hasOwn(workspace.evidence ?? {}, id) ? workspace.evidence[id] : {};
+}
+
+function collectEvidence() {
+  return evidenceSections.flatMap(section => section.entries.map(({ id, label, value }) => {
+    const { color, note = '' } = getHighlightState(id);
+    return { section: section.title, ref: section.ref, label, value, color, note };
+  }));
+}
+
+function getHighlightedEvidence() {
+  return collectEvidence().filter(entry => evidenceColors.includes(entry.color));
+}
+
+function evidenceRow(entry) {
+  const { id, label, value } = entry;
+  const { color, note } = getHighlightState(id);
+  const editorId = `note-${id.replace('/', '--')}`;
+  const isEditing = evidenceView.openNotes.has(id);
+  const swatches = evidenceColors.map(option => {
+    const action = `${option[0].toUpperCase() + option.slice(1)} highlight`;
+    return `<button type="button" class="evidence-swatch" data-evidence-color="${option}" title="${action}" aria-label="${action} for ${escape(label)}" aria-pressed="${option === color}"></button>`;
+  }).join('');
+  return `<tr class="evidence-row" data-evidence-row="${id}"${color ? ` data-highlight="${color}"` : ''}>
+    <th scope="row">${escape(label)}</th>
+    <td>
+      <div class="evidence-row-body"><p>${escape(value)}</p>
+        <div class="evidence-row-tools">
+          <div class="evidence-swatches" role="group" aria-label="Highlight ${escape(label)}">${swatches}</div>
+          <button class="evidence-note-toggle" type="button" data-evidence-action="note" aria-expanded="${isEditing}" aria-controls="${editorId}">${isEditing ? 'Close note' : note?.trim() ? 'Edit note' : 'Add note'}</button>
+        </div>
+      </div>
+      <p class="evidence-note-preview"${isEditing || !note?.trim() || !evidenceView.showNotes ? ' hidden' : ''}><strong>Team note</strong> <span>${escape(note)}</span></p>
+      <div class="evidence-note-editor" id="${editorId}"${isEditing ? '' : ' hidden'}>
+        <label class="field">Team note for ${escape(label)}<textarea rows="3" maxlength="${evidenceNoteLimit}" data-evidence-note>\n${escape(note)}</textarea></label>
+        <button class="subtle" type="button" data-evidence-action="clear"${note ? '' : ' disabled'}>Clear note</button>
+      </div>
+    </td>
+  </tr>`;
+}
+
+function showEvidence() {
+  const panel = byId('data-view');
+  panel.innerHTML = `<header class="evidence-header"><div><h2>Packet evidence</h2><p class="fine">Highlight evidence to use in your presentation. Team notes save automatically.</p></div>
+    <button id="evidence-export" type="button">Export marked evidence CSV</button></header>
+    <div class="evidence-toolbar"><label class="field evidence-search">Search packet and notes<input type="search" id="evidence-search" value="${escape(evidenceView.query)}" placeholder="Try backhaul, roads or 1–4 km"></label>
+    <label class="check"><input type="checkbox" id="evidence-highlighted"${evidenceView.highlightedOnly ? ' checked' : ''}> Highlighted only</label>
+    <label class="check"><input type="checkbox" id="evidence-notes"${evidenceView.showNotes ? ' checked' : ''}> Show notes</label></div>
+    <p class="fine evidence-count" id="evidence-count" role="status"></p>
+    <div class="source-grid evidence-grid">${evidenceSections.map(section => `<details data-evidence-section="${section.id}"${section.open ? ' open' : ''}><summary><span>${escape(section.title)}</span><span class="ref">${escape(section.ref)}</span></summary><div class="table-scroll"><table><tbody>${section.entries.map(evidenceRow).join('')}</tbody></table></div></details>`).join('')}</div>
+    <p class="notice" id="evidence-empty" hidden>No evidence matches these filters.</p>
+    <section class="evidence-sources"><h3>Road geometry and sample placements</h3><p class="fine">${escape(geography.note)}</p><p>${geography.references.map(ref => sourceLink(ref.url, ref.label)).join(' · ')}</p></section>`;
+  syncEvidenceFilters();
+}
+
+function syncEvidenceFilters(updateSections = true, retainEditingRow = '') {
+  const panel = byId('data-view');
+  const tokens = evidenceSearchText(evidenceView.query.trim()).split(/\s+/).filter(Boolean);
+  const filtering = Boolean(tokens.length || evidenceView.highlightedOnly);
+  let visible = 0;
+  let highlighted = 0;
+  let marked = 0;
+  for (const section of evidenceSections) {
+    const sectionEl = panel.querySelector(`[data-evidence-section="${section.id}"]`);
+    let count = 0;
+    for (const entry of section.entries) {
+      const row = sectionEl.querySelector(`[data-evidence-row="${entry.id}"]`);
+      const { color, note } = getHighlightState(entry.id);
+      const annotated = Boolean(note?.trim());
+      if (color) highlighted++;
+      if (color || annotated) marked++;
+      const text = evidenceSearchText([section.title, section.ref, entry.label, entry.value, note].join(' '));
+      const match = entry.id === retainEditingRow || ((!evidenceView.highlightedOnly || Boolean(color)) && tokens.every(token => text.includes(token)));
+      row.hidden = !match;
+      row.querySelector('.evidence-note-preview').hidden = !evidenceView.showNotes || !annotated || evidenceView.openNotes.has(entry.id);
+      if (match) count++;
+    }
+    sectionEl.hidden = !count;
+    if (updateSections) sectionEl.open = filtering ? count > 0 : section.open;
+    visible += count;
+  }
+  byId('evidence-count').textContent = `${visible} of ${evidenceIds.size} rows · ${highlighted} highlighted`;
+  byId('evidence-empty').hidden = visible > 0;
+  byId('evidence-export').disabled = marked === 0;
+}
+
+function setHighlightState(id, change) {
+  workspace.evidence ??= {};
+  const next = { ...getHighlightState(id), ...change };
+  if (!next.color) delete next.color;
+  if (!next.note) delete next.note;
+  if (next.color || next.note) workspace.evidence[id] = next;
+  else delete workspace.evidence[id];
+  save();
+}
+
+function syncEvidenceNote(row) {
+  const id = row.dataset.evidenceRow;
+  const { note = '' } = getHighlightState(id);
+  const isEditing = evidenceView.openNotes.has(id);
+  const toggle = row.querySelector('[data-evidence-action="note"]');
+  const preview = row.querySelector('.evidence-note-preview');
+  toggle.setAttribute('aria-expanded', String(isEditing));
+  toggle.textContent = isEditing ? 'Close note' : note.trim() ? 'Edit note' : 'Add note';
+  preview.querySelector('span').textContent = note;
+  row.querySelector('.evidence-note-editor').hidden = !isEditing;
+  row.querySelector('[data-evidence-action="clear"]').disabled = !note;
+}
+
+function exportEvidenceCsv() {
+  const quote = value => {
+    const raw = String(value ?? '');
+    const guarded = /^(?:[\t\r\n]|\s*[=+@-])/.test(raw) ? `'${raw}` : raw;
+    return `"${guarded.replace(/"/g, '""')}"`;
+  };
+  const values = collectEvidence().filter(entry => entry.color || entry.note?.trim()).map(entry =>
+    [entry.section, entry.ref, entry.label, entry.value, entry.color, entry.note]);
+  const rows = [['Packet section', 'Reference', 'Evidence', 'Packet data', 'Highlight', 'Team note'], ...values];
+  download('\ufeff' + rows.map(row => row.map(quote).join(',')).join('\r\n'), 'aseel-marked-evidence.csv', 'text/csv;charset=utf-8');
+}
+
+byId('data-view').addEventListener('click', event => {
+  const summary = event.target.closest('summary');
+  if (summary && !evidenceView.query.trim() && !evidenceView.highlightedOnly) {
+    const section = evidenceSections.find(item => item.id === summary.parentElement.dataset.evidenceSection);
+    if (section) section.open = !summary.parentElement.open;
+  }
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.id === 'evidence-export') return exportEvidenceCsv();
+  const row = button.closest('[data-evidence-row]');
+  if (!row) return;
+  const id = row.dataset.evidenceRow;
+  const color = button.dataset.evidenceColor;
+  if (color) {
+    const next = getHighlightState(id).color === color ? '' : color;
+    setHighlightState(id, { color: next });
+    if (next) row.dataset.highlight = next;
+    else delete row.dataset.highlight;
+    for (const swatch of row.querySelectorAll('[data-evidence-color]')) {
+      swatch.setAttribute('aria-pressed', String(swatch.dataset.evidenceColor === next));
+    }
+  } else if (button.dataset.evidenceAction === 'note') {
+    if (evidenceView.openNotes.has(id)) evidenceView.openNotes.delete(id);
+    else evidenceView.openNotes.add(id);
+    syncEvidenceNote(row);
+    if (evidenceView.openNotes.has(id)) row.querySelector('[data-evidence-note]').focus();
+  } else if (button.dataset.evidenceAction === 'clear') {
+    setHighlightState(id, { note: '' });
+    const editor = row.querySelector('[data-evidence-note]');
+    editor.value = '';
+    syncEvidenceNote(row);
+    editor.focus();
+  }
+  syncEvidenceFilters(false, button.dataset.evidenceAction === 'clear' ? id : '');
+});
+
+byId('data-view').addEventListener('input', event => {
+  const input = event.target;
+  if (input.id === 'evidence-search') {
+    evidenceView.query = input.value;
+    syncEvidenceFilters();
+    return;
+  }
+  if (!input.matches('[data-evidence-note]')) return;
+  const row = input.closest('[data-evidence-row]');
+  setHighlightState(row.dataset.evidenceRow, { note: input.value });
+  syncEvidenceNote(row);
+  syncEvidenceFilters(false, row.dataset.evidenceRow);
+});
+
+byId('data-view').addEventListener('change', event => {
+  const input = event.target;
+  if (input.id === 'evidence-highlighted') {
+    evidenceView.highlightedOnly = input.checked;
+    syncEvidenceFilters();
+  } else if (input.id === 'evidence-notes') {
+    evidenceView.showNotes = input.checked;
+    syncEvidenceFilters(false);
+  }
+});
+
+function pitchFields() {
+  return [
+    ['team', 'Team code', 20, 'Use the team code on the assignment'],
+    ['title', 'Headline', 130, 'How will responders stay connected during the exit?'],
+    ['decision', 'Key decision and why', 1500, 'State the decision, the constraint it addresses, and your evidence.'],
+    ['alternativeOne', 'First alternative and trade-off', 1200, 'Explain what makes this option less suitable for M4 + T2.'],
+    ['alternativeTwo', 'Second alternative and trade-off', 1200, 'Give a specific cost, footprint, or operational comparison.'],
+    ['twist', 'Quiet zone response', 900, 'Which additional equipment stays quiet, and what trade-off does that require?'],
+    ['risks', 'Risks and mitigations', 1800, 'List your top three risks. Pair each risk with an action.'],
+    ['surprise', 'Surprise event and response', 1200, 'Add the organizer’s event and how the design handles it.'],
+    ['validation', 'Validation and assumptions', 1800, 'Describe the test, success measure, and limits of the estimate.'],
+    ['ai', 'AI use and disagreement', 1000, 'State the tools and uses. Include a genuine example of a team disagreement and why.'],
+  ];
+}
+
+function validPitch(value) {
+  if (value === undefined) return true;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const limits = new Map(pitchFields().map(([key, , limit]) => [key, limit]));
+  limits.set('scenarioOne', 400);
+  limits.set('scenarioTwo', 400);
+  return Object.entries(value).every(([key, text]) => limits.has(key) && typeof text === 'string' && text.length <= limits.get(key));
+}
+
+function presentationCost(c, value) {
+  return `${c.partial ? '≥ ' : ''}${usd(value)}`;
+}
+
+function presentationAlt(s, index) {
+  const others = workspace.scenarios.filter(candidate => candidate.id !== s.id);
+  const key = index ? 'scenarioTwo' : 'scenarioOne';
+  const saved = s.pitch?.[key];
+  if (saved === '') return null;
+  if (saved) return others.find(candidate => candidate.id === saved) ?? null;
+  return others[index] ?? null;
+}
+
+function presentationParagraph(text, fallback) {
+  const value = text?.trim();
+  return `<p class="${value ? 'presentation-copy' : 'presentation-empty'}">${escape(value || fallback)}</p>`;
+}
+
+function makePresentationEditor(s) {
+  const pitch = s.pitch ?? {};
+  const formField = ([key, label, max, placeholder]) => {
+    const attributes = `name="${key}" maxlength="${max}" placeholder="${escape(placeholder)}" data-pitch-field`;
+    const input = ['team', 'title'].includes(key)
+      ? `<input type="text" ${attributes} value="${escape(pitch[key])}">`
+      : `<textarea rows="3" ${attributes}>${escape(pitch[key])}</textarea>`;
+    return `<label class="presentation-field presentation-field-${key}">${escape(label)}${input}</label>`;
+  };
+  const choiceFields = [0, 1].map(index => {
+    const selected = presentationAlt(s, index)?.id ?? '';
+    const options = workspace.scenarios.filter(candidate => candidate.id !== s.id)
+      .map(candidate => `<option value="${escape(candidate.id)}"${candidate.id === selected ? ' selected' : ''}>${escape(candidate.name)}</option>`);
+    return `<label class="presentation-field">${index ? 'Second' : 'First'} linked scenario<select name="${index ? 'scenarioTwo' : 'scenarioOne'}" data-pitch-field><option value="">Manual comparison</option>${options.join('')}</select></label>`;
+  });
+  return `<form id="presentation-form"><div class="presentation-editor-header"><div><h2>Prepare the brief</h2><p>Fields save to this scenario. Highlight packet rows to bring supporting evidence into the brief.</p></div><button type="submit" class="primary">View brief</button></div>
+    <div class="presentation-field-grid">${pitchFields().slice(0, 3).map(formField).join('')}${choiceFields[0]}${formField(pitchFields()[3])}${choiceFields[1]}${formField(pitchFields()[4])}${pitchFields().slice(5).map(formField).join('')}</div></form>`;
+}
+
+function presentationAlternatives(s) {
+  return [0, 1].map(index => {
+    const alternative = presentationAlt(s, index);
+    const copy = s.pitch?.[index ? 'alternativeTwo' : 'alternativeOne'];
+    if (!alternative && !copy?.trim()) return '';
+    const comparison = alternative ? (() => {
+      const cost = budget(alternative);
+      const result = evaluate(alternative);
+      return `<div class="presentation-alt-totals"><span>${presentationCost(cost, cost.upfront)} upfront</span><span>${presentationCost(cost, cost.perGame)}/game</span><span>${percent(result.share)} modeled footprint</span>${cost.combustion.length ? '<span class="presentation-alert">T2 conflict</span>' : ''}</div>`;
+    })() : '';
+    return `<div class="presentation-alternative"><h3>${escape(alternative?.name ?? `Alternative ${index + 1}`)}</h3>${comparison}${presentationParagraph(copy || alternative?.note, 'Add the trade-off that matters to the decision.')}</div>`;
+  }).join('');
+}
+
+function presentationEvidence() {
+  const evidence = typeof getHighlightedEvidence === 'function' ? getHighlightedEvidence() : [];
+  if (!evidence.length) return '';
+  return `<section class="presentation-evidence"><h2>Highlighted packet evidence</h2><div class="presentation-evidence-grid">${evidence.map(row => `<article class="presentation-evidence-item" data-evidence-color="${escape(row.color)}"><h3>${escape(row.label)}</h3>${presentationParagraph(row.value)}${row.note?.trim() ? `<div class="presentation-evidence-note"><span>Team note</span>${presentationParagraph(row.note)}</div>` : ''}<p class="presentation-ref">${escape(row.section)} · ${escape(row.ref)}</p></article>`).join('')}</div></section>`;
+}
+
+function presentationPower(s) {
+  if (typeof getScenarioPower !== 'function') return '';
+  const power = getScenarioPower(s);
+  const rows = power.rows.filter(row => row.runtime !== null || row.usingBattery);
+  if (!rows.length) return '';
+  const number = value => new Intl.NumberFormat('en-US', {maximumFractionDigits: 2}).format(value);
+  return `<section><h2>Battery autonomy</h2><p>Power scenario at minute ${number(power.minutes)}${power.offline ? ` · ${power.offline} ${power.offline === 1 ? 'node' : 'nodes'} unavailable` : ''}</p><div class="table-scroll"><table class="presentation-table"><thead><tr><th>Asset</th><th>Battery energy</th><th>Load</th><th>Estimated runtime</th></tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${escape(row.name)}<br><small>${escape(row.status)}${row.usingBattery && row.remaining !== null && row.available ? ` · ${escape(durationLabel(row.remaining))} left` : ''}</small></th><td>${row.stockOutdoor ? 'Included with cell' : `${number(row.kwh)} kWh`}</td><td>${row.load > 0 ? `${number(row.load)} kW` : 'Unlisted'}</td><td>${row.stockOutdoor ? `${escape(durationLabel(row.runtime))} (cell)` : escape(durationLabel(row.runtime))}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+function presentationRouteTable(routes) {
+  const rows = routes.filter(route => route.enabled && route.total).map(route => `<tr><th scope="row">${escape(route.name)}</th><td>${km(route.total)}</td><td>${km(route.covered)}</td><td>${percent(route.covered / route.total)}</td></tr>`).join('');
+  return rows ? `<div class="table-scroll"><table class="presentation-table"><thead><tr><th>Drawn route</th><th>Distance</th><th>In footprint</th><th>Share</th></tr></thead><tbody>${rows}</tbody></table></div>` : '';
+}
+
+function presentationCostTable(cost, games) {
+  const rows = (cost.included ?? []).map(item => {
+    const upfront = item.upfront === null ? 'Quote needed' : usd(item.quantity * item.upfront);
+    const perGame = item.monthly === null || item.perGame === null ? 'Quote needed' : usd(item.quantity * (item.perGame + item.monthly / games));
+    return `<tr><th scope="row">${escape(item.name)}${item.url ? `<br><small>${sourceLink(item.url, 'Price source')}</small>` : ''}</th><td>${escape(item.quantity)}</td><td>${upfront}</td><td>${perGame}</td></tr>`;
+  }).join('');
+  return rows ? `<div class="table-scroll"><table class="presentation-table"><thead><tr><th>Item</th><th>Qty</th><th>Upfront</th><th>Per game</th></tr></thead><tbody>${rows}</tbody></table></div>` : '';
+}
+
+function renderPresentationContent(view) {
+  const s = current();
+  const pitch = s.pitch ?? {};
+  const result = evaluate(s);
+  const cost = budget(s);
+  const trialValue = trial(s);
+  const trialDecision = trialValue === '—' ? 'Awaiting field trials' : trialValue;
+  const title = pitch.title?.trim() || s.name;
+  const alternatives = presentationAlternatives(s);
+  const power = presentationPower(s);
+  const quiet = cost.combustion.length ? 'Added combustion flagged' : 'No combustion equipment added in the cost sheet';
+  const budgetWarning = cost.remaining < 0 ? ' · Over upfront cap' : '';
+  view.querySelector('#presentation-content').innerHTML = `<div class="presentation-overview">
+    <header class="presentation-hero"><p class="presentation-mission">${pitch.team?.trim() ? `Team ${escape(pitch.team.trim())} <span aria-hidden="true">/</span> ` : ''}M4 · 45-minute exit <span aria-hidden="true">/</span> T2 · Quiet zone</p><h2>${escape(title)}</h2>
+      <div class="presentation-decision"><h3>Key decision</h3>${presentationParagraph(pitch.decision || s.note, 'Write your team’s key decision in Edit brief.')}</div>
+      <div class="presentation-hero-metrics"><div><strong>${presentationCost(cost, cost.upfront)}</strong><span>Known upfront${budgetWarning}</span></div><div><strong>${presentationCost(cost, cost.perGame)}</strong><span>Known per home game</span></div><div><strong>${percent(result.share)}</strong><span>Modeled route footprint</span></div></div>
+      <p class="presentation-hero-context">${escape(quiet)}${cost.partial ? ' · Quotes pending' : ''}</p>
+    </header>
+    <figure class="presentation-map"><div class="presentation-map-title"><h3>Beaver Stadium egress</h3><span>${km(result.total)} of drawn routes</span></div><canvas id="presentation-map-canvas" role="img" aria-label="Map of egress routes, trailer positions, and modeled private LTE footprints"></canvas><canvas id="presentation-map-print" role="img" aria-label="Map of egress routes, trailer positions, and modeled private LTE footprints"></canvas><figcaption><span><i class="line covered"></i> Private footprint</span><span><i class="line gap"></i> Outside footprint</span><span><i class="key incident"></i> Crash sites</span><span>Schematic coverage</span></figcaption></figure>
+  </div>
+  <div class="presentation-benchmarks"><div><span>Packet baseline for public-priority voice</span><strong>81% success</strong><p>Measured on roads 1–4 km out. Data E.</p></div><div><span>Packet baseline for egress response</span><strong>14.8 min</strong><p>Mean dispatch-to-arrival across 19 incidents. Data A.</p></div><div><span>Scenario failed-call trial</span><strong>${escape(trialDecision)}</strong><p>Log attempts and failures in Compare.</p></div></div>
+  <div class="presentation-details">
+    ${alternatives ? `<section><h2>Alternatives considered</h2>${alternatives}</section>` : ''}
+    <section><h2>Routes and coverage</h2><p>${km(result.covered)} in the modeled private LTE footprint across ${km(result.total)} of drawn routes. Stadium Wi-Fi and public cellular are separate networks. Verify radio and dispatch performance on the road.</p>${presentationRouteTable(result.routes)}</section>
+    ${power}
+    <section><h2>Quiet zone and budget</h2><p>${escape(quiet)}. Upfront cap ${usd(s.budget)}. Recurring service is allocated over ${escape(s.games)} home games per month.</p>${cost.partial ? '<p>At least one design item still needs a price or source.</p>' : ''}${pitch.twist?.trim() ? presentationParagraph(pitch.twist) : ''}${presentationCostTable(cost, s.games)}</section>
+    <section><h2>Risks and surprise event</h2>${presentationParagraph(pitch.risks, 'Add risks and mitigation actions in Edit brief.')}${pitch.surprise?.trim() ? `<h3>Surprise event</h3>${presentationParagraph(pitch.surprise)}` : ''}</section>
+    <section><h2>Validation and assumptions</h2>${presentationParagraph(pitch.validation, 'Use same-route field trials with actual dispatch and vehicle equipment. Count calls taking over five seconds to connect or dropping in the first 60 seconds.')}${pitch.ai?.trim() ? `<h3>AI use and team judgment</h3>${presentationParagraph(pitch.ai)}` : ''}</section>
+    ${presentationEvidence()}
+  </div>`;
+  const target = view.querySelector('#presentation-map-canvas');
+  if (typeof renderPresentationMap === 'function') {
+    view.presentationObserver?.disconnect();
+    view.presentationObserver = new ResizeObserver(() => {
+      if (!view.hidden && target.isConnected) renderPresentationMap(target);
+    });
+    view.presentationObserver.observe(target);
+    renderPresentationMap(target);
+    renderPresentationMap(view.querySelector('#presentation-map-print'), { width: 360, height: 232 });
+  }
+}
+
+function showPresentation() {
+  const view = byId('present-view');
+  view.presentationObserver?.disconnect();
+  const s = current();
+  const editorOpen = !view.querySelector('#presentation-editor')?.hidden && view.dataset.scenario === s.id;
+  view.dataset.scenario = s.id;
+  view.innerHTML = `<div class="presentation-actions"><p>Presentation brief <span aria-hidden="true">/</span> ${escape(s.name)}</p><div><button type="button" id="presentation-edit" aria-expanded="${editorOpen}" aria-controls="presentation-editor">${editorOpen ? 'Close editor' : 'Edit brief'}</button><button type="button" id="presentation-print">Print / Save PDF</button><button type="button" id="presentation-fullscreen">Fullscreen</button></div></div>
+    <div id="presentation-editor"${editorOpen ? '' : ' hidden'}>${makePresentationEditor(s)}</div>
+    <div id="presentation-content"></div>`;
+  renderPresentationContent(view);
+
+  const editor = byId('presentation-editor');
+  const editButton = byId('presentation-edit');
+  const fullButton = byId('presentation-fullscreen');
+  const showEditor = visible => {
+    editor.hidden = !visible;
+    editButton.textContent = visible ? 'Close editor' : 'Edit brief';
+    editButton.setAttribute('aria-expanded', String(visible));
+    if (visible) editor.querySelector('input').focus();
+  };
+  const refreshFullscreenLabel = () => {
+    const active = document.fullscreenElement === view || view.classList.contains('presentation-overlay');
+    fullButton.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+  };
+  refreshFullscreenLabel();
+  editButton.addEventListener('click', () => showEditor(editor.hidden));
+  byId('presentation-form').addEventListener('change', event => {
+    const field = event.target.closest('[data-pitch-field]');
+    if (!field) return;
+    const next = { ...(s.pitch ?? {}), [field.name]: field.value };
+    if (!validPitch(next)) return;
+    s.pitch = next;
+    save();
+    renderPresentationContent(view);
+  });
+  byId('presentation-form').addEventListener('submit', event => {
+    event.preventDefault();
+    showEditor(false);
+    editButton.focus();
+  });
+  byId('presentation-print').addEventListener('click', async () => {
+    if (document.fullscreenElement === view) await document.exitFullscreen();
+    view.classList.remove('presentation-overlay');
+    refreshFullscreenLabel();
+    window.print();
+  });
+  fullButton.addEventListener('click', async () => {
+    if (document.fullscreenElement === view) await document.exitFullscreen();
+    else if (view.classList.contains('presentation-overlay')) view.classList.remove('presentation-overlay');
+    else {
+      showEditor(false);
+      try {
+        await view.requestFullscreen();
+      } catch {
+        view.classList.add('presentation-overlay');
+      }
+    }
+    refreshFullscreenLabel();
+  });
+  if (!view.dataset.presentationEvents) {
+    view.dataset.presentationEvents = 'true';
+    document.addEventListener('fullscreenchange', () => {
+      const button = byId('presentation-fullscreen');
+      if (button) button.textContent = document.fullscreenElement === view ? 'Exit fullscreen' : 'Fullscreen';
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && view.classList.contains('presentation-overlay')) {
+        view.classList.remove('presentation-overlay');
+        const button = byId('presentation-fullscreen');
+        if (button) button.textContent = 'Fullscreen';
+      }
+    });
+  }
+}
+
+workspace = loadWorkspace();
+elapsed = current().minute ?? 0;
+byId('map-caption').innerHTML = `Illustrative radio geometry and routes. Confirm road restrictions and field-test performance. ${sourceLink(geography.source, '© OpenStreetMap contributors')} · See Packet data for sources.`;
+showEvidence();
+showCoverageContext();
+showRoadDistanceContext();
+setTab('map');
+fit();
+save();
+new ResizeObserver(resize).observe(canvas.parentElement);
+</script>
+</body>
+</html>
