@@ -73,6 +73,9 @@ nav button.present-link.current { background: #5d429b; border-color: #5d429b; co
 .map-frame { position: relative; height: clamp(385px, 58vh, 720px); background: #eef1f6; border-block: 1px solid var(--rule); overflow: hidden; }
 .map-overlay-key { position: absolute; top: .6rem; left: .6rem; display: grid; gap: .22rem; pointer-events: none; max-width: calc(100% - 3.4rem); font-size: .73rem; }
 .map-overlay-key > div { width: fit-content; background: #fffffff2; border: 1px solid #cdd8e5; border-radius: 5px; padding: .32rem .46rem; }
+.signal-probe { padding: .46rem .85rem; background: #f4f7fb; border-top: 1px solid var(--rule); font-size: .8rem; min-height: 4.7rem; }
+.signal-probe > div { display: flex; gap: .15rem .9rem; flex-wrap: wrap; margin-block: .15rem; font-variant-numeric: tabular-nums; }
+.signal-probe small { color: var(--muted); }
 .tower-study { padding: .1rem .7rem .6rem; border-top: 1px solid var(--rule); }
 .tower-study summary { padding: .55rem .15rem; }
 .tower-study p { margin: .5rem 0; }
@@ -798,6 +801,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
         <div class="map-legend"><span><i class="key owned"></i>Private LTE trailer</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Inside private footprint</span><span><i class="line gap"></i>Outside private footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>Modeled public LTE samples</span><label class="check"><input id="show-rings" type="checkbox" checked> Private footprints</label></div>
         <div class="power-strip"><label class="check"><input id="battery-drill" type="checkbox"> Battery-only drill</label><label class="check" for="drill-at">Start minute <input id="drill-at" type="number" min="0" max="240" step="any" value="0"></label><span id="power-summary"></span><button id="open-power" type="button">Edit tower power</button></div>
         <div class="timeline"><button id="play" type="button">Play</button><label for="elapsed"><span id="timeline-label">Egress minute</span> <strong id="elapsed-text">0 / 45</strong></label><input id="elapsed" type="range" value="0" min="0" step="0.25" max="45"><span id="timeline-status"></span></div>
+        <div id="signal-probe" class="signal-probe">Hover or tap on the map to inspect public LTE signal.</div>
         <p class="map-caption" id="map-caption"></p>
         <details id="tower-study" class="tower-study"><summary>Tower ranges by site</summary><div id="tower-study-content"></div></details>
         <div id="road-distance-context"></div>
@@ -1924,6 +1928,7 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
   for (const a of s.assets) drawAsset(ctx, a, project, scale, a.id === selection, powerById.get(a.id));
   drawVenueCoverage(ctx, project, scale);
   if (showCarrier) paintCarrierSamples(ctx, project);
+  if (showCarrier) paintSignalProbe(ctx, project);
   // Moving icons show one example vehicle per route at the same fraction of distance.
   const progress = scenarioRouteProgress(s, minute);
   const positions = progress === null ? [] : routes.map(r => routePosition(r, progress)).filter(Boolean);
@@ -2099,6 +2104,7 @@ canvas.addEventListener('pointerdown', event => {
   }
   if (drag.target) drag.origin = { x: drag.target.x, y: drag.target.y };
   drag.id = event.pointerId;
+  drag.tapOrigin = coords;
   canvas.classList.add('busy');
   canvas.setPointerCapture(event.pointerId);
   refresh();
@@ -2119,7 +2125,10 @@ canvas.addEventListener('pointermove', event => {
     }
     if (touchPlacement && dist(coords, touchPlacement.coords) > 9) touchPlacement = null;
   }
-  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag || drag.id !== event.pointerId) {
+    if (event.pointerType === 'mouse' && !placing) inspectMapAt(coords);
+    return;
+  }
   if (drag.target) {
     const p = world(coords.x, coords.y);
     drag.target.x = Math.round(drag.origin.x + p.x - drag.start.x);
@@ -2150,15 +2159,20 @@ function finishDrag(event) {
     if (event.type === 'pointerup' && placing) placeAt(canvasPosition(event));
   }
   if (!drag || drag.id !== event.pointerId) return;
+  const tap = event.type === 'pointerup' && !placing && dist(drag.tapOrigin, canvasPosition(event)) < 8;
   const edited = Boolean(drag.target);
   drag = null;
   canvas.classList.remove('busy');
   if (edited) { refresh(); save(); }
+  if (tap) inspectMapAt(canvasPosition(event));
 }
 
 canvas.addEventListener('pointerup', finishDrag);
 canvas.addEventListener('pointercancel', finishDrag);
 canvas.addEventListener('lostpointercapture', finishDrag);
+canvas.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse' && !drag) inspectMapAt(null);
+});
 canvas.addEventListener('wheel', event => {
   if (!event.ctrlKey && !event.altKey) return;
   event.preventDefault();
@@ -3419,6 +3433,8 @@ const areaCarriers = [['ATT', 'AT&T'], ['TMobile', 'T-Mobile'], ['Verizon', 'Ver
 const areaItem = '84cb5f340ab94f428d537cfbdca20746';
 let areaGroups;
 let areaRequest;
+let carrierCells = [];
+let inspectedPoint = null;
 let rangeExponent = 3;
 const lotLossDb = 6;
 const rangeFactor = (loss = lotLossDb) => Math.pow(10, -loss / (10 * rangeExponent));
@@ -3427,17 +3443,21 @@ async function loadCarrierAreas() {
   const item = await fetch(`https://www.arcgis.com/sharing/rest/content/items/${areaItem}?f=json`, { signal: AbortSignal.timeout(12000) }).then(response => response.json());
   if (!item.snippet?.includes('December 2025') || !/^https:\/\/services8\.arcgis\.com\//.test(item.url)) throw new Error('Coverage source changed');
   const fields = areaCarriers.map(([key]) => `${key}_4GLTE_environment`);
-  const params = new URLSearchParams({ f: 'geojson', where: '1=1', geometry: '-77.915,40.767,-77.797,40.858', geometryType: 'esriGeometryEnvelope', spatialRel: 'esriSpatialRelIntersects', inSR: '4326', outSR: '4326', outFields: fields.join(','), returnGeometry: 'true' });
+  const signalFields = areaCarriers.map(([key]) => `${key}_4GLTE_minsignal`);
+  const params = new URLSearchParams({ f: 'geojson', where: '1=1', geometry: '-77.915,40.767,-77.797,40.858', geometryType: 'esriGeometryEnvelope', spatialRel: 'esriSpatialRelIntersects', inSR: '4326', outSR: '4326', outFields: [...fields, ...signalFields].join(','), returnGeometry: 'true' });
   const data = await fetch(`${item.url}/2/query?${params}`, { signal: AbortSignal.timeout(12000) }).then(response => response.json());
   if (!data.features?.length || data.exceededTransferLimit) throw new Error('Coverage query incomplete');
   const categories = Object.fromEntries(areaCarriers.map(([key], i) => [key, { vehicle: [], outdoor: [], unlisted: [], field: fields[i] }]));
+  const cells = [];
   for (const feature of data.features) {
     const geometry = parseCarrierGeometry(feature.geometry).polygons;
+    cells.push({ geometry, properties: feature.properties });
     for (const group of Object.values(categories)) {
       const environment = feature.properties[group.field];
       group[environment === 1 ? 'vehicle' : environment === 0 ? 'outdoor' : 'unlisted'].push(...geometry);
     }
   }
+  carrierCells = cells;
   return categories;
 }
 
@@ -3452,6 +3472,7 @@ async function setCarrierAreas(event) {
   try {
     areaRequest ??= loadCarrierAreas();
     areaGroups = await areaRequest;
+    showSignalProbe();
     status.textContent = 'Dec. 2025 grid · teal in-vehicle · amber outdoor only · gray unlisted';
     if (event && byId('map-show-carrier-areas').checked && tab === 'map') frameBounds(-4900, -4900, 4900, 4900);
     draw();
@@ -3459,6 +3480,46 @@ async function setCarrierAreas(event) {
     areaRequest = null;
     status.textContent = 'Coverage source unavailable. Toggle off and on to retry.';
   }
+}
+
+function showSignalProbe() {
+  const panel = byId('signal-probe');
+  const p = inspectedPoint;
+  if (!p) { panel.textContent = 'Hover or tap on the map to inspect public LTE signal.'; return; }
+  const cell = carrierCells.find(item => carrierContains(p, item.geometry));
+  if (!cell) {
+    panel.textContent = !areaGroups ? 'Public LTE data is not loaded. Enable the public layer to load it.' : 'This point is outside the loaded public LTE grid.';
+    return;
+  }
+  const entries = areaCarriers.map(([key, label]) => {
+    const value = cell.properties[`${key}_4GLTE_minsignal`];
+    const environment = cell.properties[`${key}_4GLTE_environment`];
+    const status = environment === 1 ? 'In vehicle' : environment === 0 ? 'Outdoor only' : 'Unlisted';
+    const shown = Number.isFinite(value) && value >= -120 && value <= -50 ? `${String(value).replace('-', '−')} dBm` : 'Unreported';
+    return `<span><b>${escape(label)}</b> ${shown} <small>· ${status}</small></span>`;
+  }).join('');
+  panel.innerHTML = `<strong>${km(Math.hypot(p.x, p.y))} from stadium · modeled public LTE</strong><div>${entries}</div><small>Outdoor-stationary minimum RSRP by FCC grid cell. Serving tower and private LTE signal at this point are unspecified.</small>`;
+}
+
+function inspectMapAt(coords) {
+  inspectedPoint = coords ? world(coords.x, coords.y) : null;
+  showSignalProbe();
+  draw();
+}
+
+function paintSignalProbe(ctx, project) {
+  if (!inspectedPoint) return;
+  const [x, y] = project(inspectedPoint.x, inspectedPoint.y);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, 7, 0, Math.PI * 2);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.strokeStyle = '#182a43';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
 }
 
 function paintCarrierAreas(ctx, project) {
