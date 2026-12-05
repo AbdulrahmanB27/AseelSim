@@ -375,6 +375,9 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
 .carrier-toolbar { display: flex; align-items: end; gap: .45rem; flex-wrap: wrap; margin-top: .72rem; }
 .carrier-toolbar > label { width: min(100%, 270px); }
 .carrier-toolbar button { font-size: .81rem; }
+.carrier-samples button { font-size: .78rem; }
+.carrier-sample-key { display: inline-grid; place-items: center; border: 1px solid #b48b33; border-radius: 50%; color: #493706; background: #fbefcc; min-width: 1.15rem; height: 1.15rem; font-size: .70rem; margin-right: .16rem; vertical-align: .02rem; }
+.carrier-outdoors { background: #faf0d6; color: #65470d; font-weight: 630; }
 .carrier-selected { margin: .7rem 0; border-left: 3px solid #a97d28; background: #faf7ef; padding: .4rem .65rem .6rem; }
 .carrier-selected table, .carrier-samples table { font-size: .80rem; }
 .carrier-selected td, .carrier-selected th, .carrier-samples td, .carrier-samples th { padding: .36rem .55rem; }
@@ -688,6 +691,87 @@ window.ASEEL_EXTERNAL = {
   notes: [
     "Prices are USD public listings checked December 5, 2026. Allow separately for shipping, taxes, installation, accessories, labor and usage charges where applicable.",
     "Use ASEEL packet prices for listed equipment. These external items have different scope and do not inherit the packet's installed router gain, priority SIM, satellite backhaul bandwidth or measured call-success results."
+  ]
+};
+
+window.ASEEL_CARRIER_DATA = {
+  "asOf": "December 31, 2025",
+  "source": "FCC BDC coverage summarized by Esri Living Atlas",
+  "url": "https://www.arcgis.com/home/item.html?id=84cb5f340ab94f428d537cfbdca20746",
+  "detail": "Sampled H3 resolution-8 map cells. Carrier-reported modeled 4G LTE broadband at 5 Mbps down / 1 Mbps up. A point marks the sampled cell, and reported environment describes the cell summary. Treat these as leads for actual in-vehicle checks during egress.",
+  "samples": [
+    {
+      "name": "Beaver Stadium",
+      "latitude": 40.812195,
+      "longitude": -77.856102,
+      "x": 0,
+      "y": 0,
+      "reported": [
+        "AT&T · in vehicle",
+        "T-Mobile · in vehicle",
+        "Verizon · in vehicle"
+      ]
+    },
+    {
+      "name": "Park Ave / Fox Hollow Rd",
+      "latitude": 40.814848,
+      "longitude": -77.856268,
+      "x": -14,
+      "y": -295,
+      "reported": [
+        "AT&T · in vehicle",
+        "T-Mobile · in vehicle",
+        "Verizon · in vehicle"
+      ]
+    },
+    {
+      "name": "Park Ave / University Dr",
+      "latitude": 40.810297,
+      "longitude": -77.862126,
+      "x": -507,
+      "y": 211,
+      "reported": [
+        "AT&T · in vehicle",
+        "T-Mobile · in vehicle",
+        "Verizon · in vehicle"
+      ]
+    },
+    {
+      "name": "Fox Hill Rd, 3.9 km north",
+      "latitude": 40.846738,
+      "longitude": -77.859999,
+      "x": -328,
+      "y": -3841,
+      "reported": [
+        "AT&T · in vehicle",
+        "T-Mobile · outdoor stationary",
+        "Verizon · outdoor stationary"
+      ]
+    },
+    {
+      "name": "University Dr, 3.9 km south",
+      "latitude": 40.77928,
+      "longitude": -77.840489,
+      "x": 1314,
+      "y": 3660,
+      "reported": [
+        "AT&T · in vehicle",
+        "T-Mobile · in vehicle",
+        "Verizon · in vehicle"
+      ]
+    },
+    {
+      "name": "East College Ave, 4.0 km east",
+      "latitude": 40.82421,
+      "longitude": -77.811781,
+      "x": 3730,
+      "y": -1336,
+      "reported": [
+        "AT&T · in vehicle",
+        "T-Mobile · in vehicle",
+        "Verizon · in vehicle"
+      ]
+    }
   ]
 };
 </script>
@@ -1278,6 +1362,7 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
   }
   for (const a of s.assets) drawAsset(ctx, a, project, scale, a.id === selection, powerById.get(a.id));
   drawVenueCoverage(ctx, project, scale);
+  if (showCarrier) paintCarrierSamples(ctx, project);
   // Moving icons show one example vehicle per route at the same fraction of distance.
   const positions = routes.map(r => routePosition(r, minute / s.duration)).filter(Boolean);
   if (minute > 0 || animate) for (const {point, inRange} of positions) {
@@ -2503,6 +2588,7 @@ const bundledCarrierLayers = (bundledCarrierData.layers ?? []).map((item, i) => 
   color: carrierColors[i % carrierColors.length], polygons: parseCarrierGeometry(item.geojson).polygons,
 }));
 let activeCarrierId = '';
+let carrierSamplesVisible = false;
 
 function validCarrierLayers(value) {
   if (value === undefined) return true;
@@ -2527,11 +2613,47 @@ function paintPublicCarrierLayer(ctx, project) {
   if (layer) drawCarrierPolygons(ctx, project, layer.polygons, layer.color);
 }
 
+function paintCarrierSamples(ctx, project) {
+  if (!carrierSamplesVisible) return;
+  ctx.save();
+  ctx.font = '650 10px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [index, point] of (bundledCarrierData.samples ?? []).entries()) {
+    const [x, y] = project(point.x, point.y);
+    const offsetX = [-13, -11, -12, 14, 14, -16][index] ?? 12;
+    const offsetY = [14, -13, 14, -12, -12, 12][index] ?? -10;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + offsetX, y + offsetY);
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = '#745713';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + offsetX, y + offsetY, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbefcc';
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#493706';
+    ctx.fillText(String(index + 1), x + offsetX, y + offsetY + .15);
+  }
+  ctx.restore();
+}
+
 function carrierSampleTable() {
   if (!bundledCarrierData.samples?.length) return '';
   const { asOf, detail, source, url } = bundledCarrierData;
-  const rows = bundledCarrierData.samples.map(sample => `<tr><th scope="row">${escape(sample.name)}</th><td>${escape(sample.reported.join(', ') || 'No result')}</td></tr>`).join('');
-  return `<div class="carrier-samples"><h3>Public map spot checks</h3><p>${escape(detail)} ${escape(asOf ?? '')}</p><div class="table-scroll"><table><thead><tr><th>Location</th><th>Reported 4G LTE</th></tr></thead><tbody>${rows}</tbody></table></div><p>${sourceLink(url, source || 'Carrier coverage source')}</p></div>`;
+  const providers = ['AT&T', 'T-Mobile', 'Verizon'];
+  const rows = bundledCarrierData.samples.map((sample, index) => {
+    const reported = new Map(sample.reported.map(entry => entry.split(' · ')));
+    const cells = providers.map(carrier => {
+      const environment = reported.get(carrier);
+      return `<td${environment === 'outdoor stationary' ? ' class="carrier-outdoors"' : ''}>${environment === 'in vehicle' ? 'In vehicle' : environment === 'outdoor stationary' ? 'Outdoor only' : 'No listing'}</td>`;
+    }).join('');
+    return `<tr><th scope="row"><span class="carrier-sample-key">${index + 1}</span> ${escape(sample.name)}</th>${cells}</tr>`;
+  }).join('');
+  return `<div class="carrier-samples"><div class="carrier-head"><h3>Modeled LTE near the stadium</h3><button id="carrier-samples-map" type="button" aria-pressed="${carrierSamplesVisible}">${carrierSamplesVisible ? 'Hide samples' : 'Show samples on map'}</button></div>
+    <p>Data as of ${escape(asOf)}. ${escape(detail)}</p><div class="table-scroll"><table><thead><tr><th>Sample location</th>${providers.map(carrier => `<th>${escape(carrier)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p>${sourceLink(url, source || 'Carrier coverage source')}</p></div>`;
 }
 
 function showCarrierContext() {
@@ -2601,7 +2723,15 @@ async function importCarrierLayer(event) {
 
 function carrierContextAction(event) {
   const button = event.target.closest('button');
-  if (button?.id === 'carrier-show-map') {
+  if (button?.id === 'carrier-samples-map') {
+    carrierSamplesVisible = !carrierSamplesVisible;
+    button.textContent = carrierSamplesVisible ? 'Hide samples' : 'Show samples on map';
+    button.setAttribute('aria-pressed', String(carrierSamplesVisible));
+    if (carrierSamplesVisible) {
+      frameBounds(-4350, -4350, 4350, 4350);
+      canvas.scrollIntoView({ block: 'center' });
+    } else draw();
+  } else if (button?.id === 'carrier-show-map') {
     canvas.scrollIntoView({ block: 'center' });
   } else if (button?.id === 'carrier-remove') {
     const layer = selectedCarrierLayer();
