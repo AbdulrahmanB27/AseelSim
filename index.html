@@ -73,6 +73,12 @@ nav button.present-link.current { background: #5d429b; border-color: #5d429b; co
 .map-frame { position: relative; height: clamp(385px, 58vh, 720px); background: #eef1f6; border-block: 1px solid var(--rule); overflow: hidden; }
 .map-overlay-key { position: absolute; top: .6rem; left: .6rem; display: grid; gap: .22rem; pointer-events: none; max-width: calc(100% - 3.4rem); font-size: .73rem; }
 .map-overlay-key > div { width: fit-content; background: #fffffff2; border: 1px solid #cdd8e5; border-radius: 5px; padding: .32rem .46rem; }
+.source-catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: .7rem; }
+.source-catalog article { border: 1px solid var(--rule); border-radius: 6px; padding: .65rem .8rem; background: #fbfcfe; }
+.source-catalog article:focus { outline: 2px solid var(--violet); outline-offset: 2px; }
+.source-catalog p { font-size: .85rem; }
+.source-links { display: flex; gap: .3rem .65rem; flex-wrap: wrap; align-items: center; font-size: .8rem; }
+.map-source-keys { display: flex; gap: .35rem .85rem; flex-wrap: wrap; }
 .signal-probe { padding: .46rem .85rem; background: #f4f7fb; border-top: 1px solid var(--rule); font-size: .8rem; min-height: 4.7rem; }
 .signal-probe > div { display: flex; gap: .15rem .9rem; flex-wrap: wrap; margin-block: .15rem; font-variant-numeric: tabular-nums; }
 .signal-probe small { color: var(--muted); }
@@ -783,7 +789,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
   <main>
     <section class="scenario-bar" aria-label="Scenario controls">
       <div class="scenario-select"><label for="scenario">Scenario</label><select id="scenario"></select><button id="fork" type="button">Duplicate</button><button id="new-scenario" type="button">New from baseline</button></div>
-      <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="coverage" type="button">Coverage</button><button data-tab="storm" type="button">Surprise</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
+      <nav aria-label="Planner views"><button data-tab="map" class="current" type="button">Map</button><button data-tab="coverage" type="button">Coverage</button><button data-tab="storm" type="button">Surprise</button><button data-tab="compare" type="button">Compare</button><button data-tab="cost" type="button">Costs</button><button data-tab="data" type="button">Packet data</button><button data-tab="sources" type="button">Sources</button><button data-tab="present" class="present-link" type="button">Present</button></nav>
     </section>
     <div id="metrics" class="metrics" aria-label="Scenario metrics"></div>
     <section id="map-view" class="view map-workspace" aria-label="Egress map and map editor">
@@ -825,17 +831,19 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
       </nav>
       <section id="coverage-stadium" class="coverage-section" aria-label="Stadium and lots">
         <div id="stadium-survey"></div>
+        <p id="stadium-source-links" class="fine"></p>
         <div id="coverage-context"></div>
       </section>
       <section id="coverage-radio" class="coverage-section" aria-label="Trailer radio specs" hidden>
         <div id="radio-specs"></div>
+        <p id="radio-source-links" class="fine"></p>
         <div id="coverage-deployment" class="coverage-block"></div>
       </section>
       <section id="coverage-roads" class="coverage-section" aria-label="Roads and carriers" hidden>
         <div class="coverage-block">
           <div class="coverage-block-head"><div><h3>Egress measurements</h3><p>Private LTE signal and public-priority calls · Packet pp. 5–6</p></div></div>
           <div class="coverage-road-grid"><div><strong>−125 to −108 dBm</strong><span>Private signal · empty stadium · roads 1–4 km out</span></div><div><strong>92%</strong><span>Public-priority voice success · lots and roads within 1 km</span></div><div><strong>81%</strong><span>Public-priority voice success · roads 1–4 km out</span></div></div>
-          <p class="fine">Data B does not report full-stadium private road signal or SINR. Data E’s public-priority call figures were measured during a full game, and include a separate uplink cap of about 1 Mbps per device.</p>
+          <p class="fine" id="road-source-links">Data B does not report full-stadium private road signal or SINR. Data E’s public-priority call figures were measured during a full game, and include a separate uplink cap of about 1 Mbps per device.</p>
         </div>
         <div id="carrier-context" tabindex="-1"></div>
       </section>
@@ -844,6 +852,7 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
     <section id="compare-view" class="view content-view" hidden></section>
     <section id="cost-view" class="view content-view" hidden></section>
     <section id="data-view" class="view content-view" hidden></section>
+    <section id="sources-view" class="view content-view" aria-label="Sources" hidden></section>
     <section id="present-view" class="view" aria-label="Presentation" hidden></section>
   </main>
   <footer><span>ASEEL v3.1 · Team planning workspace</span><span>Layout and results stay in this browser unless exported.</span></footer>
@@ -1609,7 +1618,7 @@ function showComparison() {
     <section><h2>Decision and validation</h2><p>Start by testing the fleet option along the full routes. It addresses the missing exterior antenna on all 14 vehicles. The packet’s typical +8 dB comparison is a reason to test. Record carrier, location and device, and count calls that take over 5 seconds to connect or drop within 60 seconds.</p>
     <p>The starter junction kits overlap the baseline footprint. Try taking a nearby trailer offline to test how much local footprint the kits retain. Verify a permitted site, backhaul to the LTE core, power for all equipment, and the in-vehicle connection.</p>
     <p>The stock towable trailer costs $85,000, has a nominal 600 m lot radius, and requires diesel as listed.</p>
-    <p class="notice">M4 baseline · 19 egress incidents, 15 out-of-coverage reports, 14.8 min mean response, and two 3–6 min dispatch voice gaps. Data E separately reports 81% success for public-priority voice 1–4 km out, equivalent to 19 failures per 100 attempts in that baseline sample. Use matching tests to estimate an upgrade result.</p>
+    <p class="notice">M4 baseline · 19 egress incidents, 15 out-of-coverage reports, 14.8 min mean response, and two 3–6 min dispatch voice gaps. Data E separately reports 81% success for public-priority voice 1–4 km out, equivalent to 19 failures per 100 attempts in that baseline sample. Use matching tests to estimate an upgrade result. ${sourceRef('survey', 'Packet Data A and E')}</p>
     <div class="field-grid split-fields">
     ${field('Trial calls attempted', 's-attempts', s.attempts, { type: 'number', min: 0, max: 1000000 })}${field('Trial calls failed', 's-failed', s.failed, { type: 'number', min: 0, max: 1000000 })}${textArea(`Design notes for ${s.name}`, 's-note', s.note)}</div></section>
     <section><h2>Test the full 4 km assignment area</h2><p>Data B shows −108 to −125 dBm for private LTE on egress roads with an empty stadium. It gives no full-stadium road signal or SINR. Data E’s 81% success is a full-game measurement of the public-priority fallback.</p>
@@ -1625,7 +1634,7 @@ function showCosts() {
   const s = current();
   const c = budget(s);
   const rows = c.rows.filter(q => q.id !== 'recurring-labor').map(q => {
-    const source = q.url ? sourceLink(q.url, q.source || 'Price source') : q.managed || packet.catalog.some(p => p.id === q.id) ? 'Packet p. 8' : 'Add a price source';
+    const source = q.url ? sourceLink(q.url, q.source || 'Price source') : q.managed || packet.catalog.some(p => p.id === q.id) ? sourceRef('cost', 'Packet p. 8') : 'Add a price source';
     const links = (q.additionalSources ?? []).map(item => sourceLink(item.url, item.label)).join(' · ');
     const amount = q.managed ? `${Number(q.manual.toFixed(2))} hr` : `<input type="number" aria-label="Additional quantity for ${escape(q.name)}" data-quantity="${escape(q.id)}" min="0" max="100000" step="any" value="${q.manual}">`;
     return `<tr><th scope="row" class="name-cell">${escape(q.name)}<p class="fine">${escape(q.description)}</p><span class="ref">${source}${q.date ? ` · ${escape(q.date)}` : ''}${links ? ` · ${links}` : ''}</span></th><td class="num">${priceCell(q.upfront)}</td><td class="num">${priceCell(q.monthly)}</td><td class="num">${priceCell(q.perGame)}</td><td class="num">${q.mapped}</td><td class="num">${amount}</td><td class="num">${q.quantity}</td></tr>`;
@@ -1637,7 +1646,7 @@ function showCosts() {
   byId('cost-view').innerHTML = `<section><div class="section-head"><div><h2>Cost sheet</h2><p class="fine">${escape(s.name)} · ${usd(c.monthly)}/month known service · ${usd(Math.abs(c.remaining))} ${c.remaining < 0 ? 'over cap' : 'below cap in known costs'}</p></div><div class="panel-actions"><button id="add-price" class="primary" type="button">Add custom price</button><button id="cost-csv" type="button">Export costs CSV</button></div></div>
     ${c.combustion.length ? `<p class="notice warn">Quiet zone conflict · ${escape(c.combustion.map(q => q.name).join(', '))}.</p>` : ''}
     ${c.partial ? `<p class="notice warn">Price or source still needed for ${escape([...c.incomplete.map(q => q.name), ...c.unpricedAssets.map(a => a.name)].join(', '))}.</p>` : ''}
-    <p class="fine">Map-linked assets count automatically. Use Additional for other quantities. For recurring technician time enter hours below. Add delivery, staffing, taxes or extras when relevant.</p>
+    <p class="fine">Map-linked assets count automatically. Use Additional for other quantities. For recurring technician time enter hours below. Add delivery, staffing, taxes or extras when relevant. ${sourceRef('cost', 'Cost sources and allocation')}</p>
     <div class="field-grid split-fields">${field('Technician hours per game ($85/hr)', 's-labor', s.labor || 0, { type: 'number', min: 0, max: 10000, step: 'any' })}</div>
     <div class="table-scroll"><table><thead><tr><th>Item / source</th><th class="num">Upfront / unit</th><th class="num">Monthly / unit</th><th class="num">Per game / unit</th><th class="num">Mapped</th><th class="num">Additional</th><th class="num">Total qty</th></tr></thead><tbody>${rows}</tbody></table></div></section>
     ${custom}<section><h3>External price references</h3>${external.notes.map(note => `<p class="fine">${escape(note)}</p>`).join('')}</section>`;
@@ -1668,7 +1677,7 @@ function switchTo(id) {
 
 function setTab(value) {
   tab = value;
-  byId('metrics').hidden = value === 'coverage';
+  byId('metrics').hidden = ['coverage', 'sources'].includes(value);
   for (const button of document.querySelectorAll('.scenario-bar [data-tab]')) {
     button.classList.toggle('current', value === button.dataset.tab);
     button.setAttribute('aria-pressed', String(value === button.dataset.tab));
@@ -1955,6 +1964,7 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
   label(ctx, rule >= 1000 ? `${rule / 1000} km` : `${rule} m`, 19, scaleY - 9, '#395470');
   label(ctx, 'N ↑', view.width - 36, 26, '#395470');
   label(ctx, '© OpenStreetMap contributors', Math.max(85, view.width - 180), view.height - 12, '#405470', false);
+  if (showCarrier && areaGroups && byId('map-show-carrier-areas').checked) label(ctx, 'Public LTE: FCC BDC / Esri · Dec. 2025', 19, view.height - 43, '#405470', false);
   return positions;
 }
 
@@ -2474,7 +2484,7 @@ function showPowerSettings(asset, scenario) {
     ${powerInput('Add-on 5 kWh packs', 'packs', 100, 1)}<div class="field"><span>Pack cost</span><strong>${usd(settings.packs * 4000)}</strong><span>$4,000 each · packet p. 8</span></div></div>
     <button id="add-pack" type="button"${settings.packs >= 100 ? ' disabled' : ''}>Add 5 kWh pack</button>
     <p class="fine">${asset.kind === 'outdoor' ? 'The stock outdoor cell has a 10-hour battery rating for the radio. For an expanded site, enter the combined load and battery energy, including any backhaul equipment you intend to power.' : 'Include any backhaul equipment served by this battery in the combined load. Enter usable energy to account for losses or reserve.'}</p>
-    <p class="fine">Footprint ends at depletion. The model applies one starting charge and usable-energy percentage across the built-in battery and added packs, with constant load and no recharge.</p>
+    <p class="fine">Footprint ends at depletion. The model applies one starting charge and usable-energy percentage across the built-in battery and added packs, with constant load and no recharge. ${sourceRef('power', 'Power and battery sources')}</p>
     ${asset.id === 'T3' ? `<div class="t3-power-link"><p class="fine">Data F logged 8% charge at the start of T3’s Game 5 power failure.</p>${t3ComparisonButton()}</div>` : ''}`;
   paintPowerReadouts(getScenarioPower(scenario));
 }
@@ -2989,6 +2999,7 @@ function renderPresentationContent(view) {
     <section><h2>Validation and assumptions</h2>${presentationParagraph(pitch.validation, 'Use same-route field trials with actual dispatch and vehicle equipment. Count calls taking over five seconds to connect or dropping in the first 60 seconds.')}${pitch.ai?.trim() ? `<h3>AI use and team judgment</h3>${presentationParagraph(pitch.ai)}` : ''}</section>
     ${presentationEvidence()}
     <section class="presentation-storm-slide">${stormPitchMarkup(s)}</section>
+    <section class="presentation-sources"><h2>Sources</h2><p>ASEEL packet v3.1 · Data A/B/D/E/F, printed pp. 5–8. Surprise briefing at 3:00 PM. Map road data © OpenStreetMap contributors.</p><p>${sourceRef('survey', 'Signal and call measurements')} · ${sourceRef('map', 'Map geometry')} · ${sourceRef('range', 'Range assumptions')} · ${sourceRef('cost', 'Costs')} · ${sourceRef('power', 'Power model')}</p></section>
   </div>`;
   const target = view.querySelector('#presentation-map-canvas');
   if (typeof renderPresentationMap === 'function') {
@@ -3253,8 +3264,8 @@ function showOccupancyComparison() {
   }
   const full = stadiumOccupancy === 'full';
   const success = [['Lots / within 1 km', 92], ['Roads 1–4 km', 81], ['Stadium bowl', 70]];
-  byId('occupancy-readout').innerHTML = `<article><strong>Private LTE · received signal</strong><p>${full ? 'Lower seats −117 dBm and tunnels / first aid −121 dBm are below the packet’s ~−110 dBm reliability guide. Full-stadium road signal is unreported.' : 'Lower seats −101 dBm · tunnels / first aid −112 dBm. Roads 1–4 km away measured −125 to −108 dBm across the survey.'}</p></article>
-    <article><strong>Public carrier · priority voice</strong>${full ? `<div class="public-call-rates" aria-label="Measured full-game call success">${success.map(([name, rate]) => `<div><span>${name}</span><meter min="0" max="100" value="${rate}" aria-label="${name} call success"></meter><b>${rate}%</b></div>`).join('')}</div>` : '<p>Empty-stadium public call results are unreported. FCC locations show modeled LTE service under filing assumptions.</p>'}</article>`;
+  byId('occupancy-readout').innerHTML = `<article><strong>Private LTE · received signal</strong><p>${full ? 'Lower seats −117 dBm and tunnels / first aid −121 dBm are below the packet’s ~−110 dBm reliability guide. Full-stadium road signal is unreported.' : 'Lower seats −101 dBm · tunnels / first aid −112 dBm. Roads 1–4 km away measured −125 to −108 dBm across the survey.'}</p>${sourceRef('survey', 'Data B')}</article>
+    <article><strong>Public carrier · priority voice</strong>${full ? `<div class="public-call-rates" aria-label="Measured full-game call success">${success.map(([name, rate]) => `<div><span>${name}</span><meter min="0" max="100" value="${rate}" aria-label="${name} call success"></meter><b>${rate}%</b></div>`).join('')}</div>` : '<p>Empty-stadium public call results are unreported. FCC locations show modeled LTE service under filing assumptions.</p>'}${sourceRef('survey', 'Data E')}</article>`;
 }
 
 function validCarrierLayers(value) {
@@ -3498,7 +3509,7 @@ function showSignalProbe() {
     const shown = Number.isFinite(value) && value >= -120 && value <= -50 ? `${String(value).replace('-', '−')} dBm` : 'Unreported';
     return `<span><b>${escape(label)}</b> ${shown} <small>· ${status}</small></span>`;
   }).join('');
-  panel.innerHTML = `<strong>${km(Math.hypot(p.x, p.y))} from stadium · modeled public LTE</strong><div>${entries}</div><small>Outdoor-stationary minimum RSRP by FCC grid cell. Serving tower and private LTE signal at this point are unspecified.</small>`;
+  panel.innerHTML = `<strong>${km(Math.hypot(p.x, p.y))} from stadium · modeled public LTE</strong><div>${entries}</div><small>Outdoor-stationary minimum RSRP. Serving tower and private LTE signal at this point are unspecified. ${sourceRef('public', 'FCC / Esri source')}</small>`;
 }
 
 function inspectMapAt(coords) {
@@ -3550,7 +3561,7 @@ function showTowerStudy() {
     const full = study ? (Number.isFinite(asset.studyLoss) ? readable(nominal * rangeFactor(asset.studyLoss)) : 'Unreported') : lowered ? 'Unreported at 3 m' : readable(nominal * rangeFactor());
     return `<tr><th scope="row">${escape(asset.name)}<br><small>${study ? 'User-sited public reference' : 'Private CBRS trailer'}</small></th><td>${readable(nominal)}</td><td>${full}</td><td>${study ? 'Assumed only' : escape(row.status)}</td><td><button data-locate-tower="${escape(asset.id)}" type="button">Locate</button></td></tr>`;
   }).join('');
-  byId('tower-study-content').innerHTML = `<p class="fine">Compare each site's reference radius with its Full estimate. For raised private trailers, the model uses Data B’s 6 dB open-lot difference and path-loss exponent ${rangeExponent}. Offline sites have no active footprint.</p><div class="table-scroll"><table><thead><tr><th>Site</th><th>Reference radius</th><th>Full estimate</th><th>State</th><th>Map</th></tr></thead><tbody>${rows}<tr><th scope="row">AT&amp;T stadium DAS<br><small>Venue reference point</small></th><td>Unreported</td><td>Unreported</td><td>${sourceLink(publicCarrierSources.das, 'Penn State source')}</td><td><button data-locate-tower="" type="button">Locate</button></td></tr></tbody></table></div><p class="fine">The public LTE cells represent carrier-wide modeled service. Use a reference point to test a specific public tower position, radius and crowd-loss assumption. Amber rings are study overlays.</p><button id="tower-study-place" type="button">Place public tower study point</button>`;
+  byId('tower-study-content').innerHTML = `<p class="fine">Compare each site's reference radius with its Full estimate. For raised private trailers, the model uses Data B’s 6 dB open-lot difference and path-loss exponent ${rangeExponent}. Offline sites have no active footprint. ${sourceRef('private', 'Private trailer source')} · ${sourceRef('range', 'Estimate method')}</p><div class="table-scroll"><table><thead><tr><th>Site</th><th>Reference radius</th><th>Full estimate</th><th>State</th><th>Map</th></tr></thead><tbody>${rows}<tr><th scope="row">AT&amp;T stadium DAS<br><small>Venue reference point</small></th><td>Unreported</td><td>Unreported</td><td>${sourceLink(publicCarrierSources.das, 'Penn State source')}</td><td><button data-locate-tower="" type="button">Locate</button></td></tr></tbody></table></div><p class="fine">The public LTE cells represent carrier-wide modeled service. Use a reference point to test a specific public tower position, radius and crowd-loss assumption. Amber rings are study overlays. ${sourceRef('public', 'FCC coverage source')} · ${sourceRef('inputs', 'Study point assumptions')}</p><button id="tower-study-place" type="button">Place public tower study point</button>`;
 }
 
 function locateTower(id) {
@@ -3939,7 +3950,7 @@ function showStorm() {
   const endOfDelay = storm ? getScenarioPower(s, release - .01) : null;
   const rows = endOfDelay?.rows.map(row => `<tr><th scope="row">${escape(row.name)}</th><td>${escape(durationLabel(row.runtime))}</td><td>${escape(row.status)}</td></tr>`).join('') ?? '';
   byId('storm-view').innerHTML = `<header class="storm-hero"><div><h2>Lightning delay</h2><p>Fans already inside remain in place. Tailgaters shelter in the concourses and tunnels.</p></div><dl><div><dd>${stormEvent.delay} min</dd><dt>Organizer’s delay</dt></div><div><dd>+${stormEvent.addedFans.toLocaleString('en-US')}</dd><dt>Additional fans seeking shelter</dt></div></dl></header>
-    <div class="storm-actions"><strong>${escape(s.name)}</strong><div>${storm ? '<button id="storm-open-map" type="button">Run on map</button>' : `<button id="storm-create" class="primary" type="button"${workspace.scenarios.length >= 80 ? ' disabled' : ''}>Create lightning drill</button>`}<button id="storm-print-slide" type="button">Print surprise slide</button></div></div>
+    <div class="storm-actions"><strong>${escape(s.name)}</strong><div>${sourceRef('storm', 'Organizer briefing')} · ${sourceRef('power', 'Power and labor sources')}${storm ? '<button id="storm-open-map" type="button">Run on map</button>' : `<button id="storm-create" class="primary" type="button"${workspace.scenarios.length >= 80 ? ' disabled' : ''}>Create lightning drill</button>`}<button id="storm-print-slide" type="button">Print surprise slide</button></div></div>
     <section class="storm-card"><h3>Communications during the delay</h3><div class="storm-phases">
       <article><h4>Shelter operations</h4><p>Keep responders on tested wired-backhaul venue Wi-Fi calling and relay staff UHF through a designated dispatcher. Verify AP power, call setup, and the path to dispatch at the 6 tunnel control points, 4 first-aid rooms, and representative concourses.</p><p class="fine">Venue incident command controls shelter allocation and public messaging. The scenario supplies no zone capacities or shelter split.</p></article>
       <article><h4>Lightning restrictions</h4><p>Lower masts taller than 10 m within the packet’s ${stormEvent.exclusionKm} km trigger. Keep them down until ${stormEvent.waitAfterStrike} minutes after the last nearby strike and venue release. The drill assumes lot shore power is cut and uses battery backup.</p><p class="fine">A powered mast still needs tested backhaul. A lowered baseline trailer has a nominal 200 m lot radius, compared with 600 m raised.</p></article>
@@ -3960,9 +3971,62 @@ function printStormSlide() {
 
 window.addEventListener('afterprint', () => document.body.classList.remove('storm-printing'));
 
+const propagationSource = 'https://nvlpubs.nist.gov/nistpubs/ir/2014/NIST.IR.7761r1.pdf#page=57';
+const sourceRef = (id, label) => `<a href="#source-${id}" data-source-ref="${id}">${escape(label)}</a>`;
+
+const sourceEntries = [
+  ['private', 'Private LTE footprints', 'ASEEL packet v3.1 · printed pp. 2, 5–6 · Data B, D and E', 'T1–T4 positions use the packet’s lot descriptions and approximate map coordinates. The packet gives nominal 600 m raised and 200 m lowered lot radii. The shaded route segments are the simulator’s geometric overlap with the configured radio footprints.', 'Baseline infrastructure'],
+  ['survey', 'Measured signal and calls', 'ASEEL packet v3.1 · printed pp. 5–6 · Data A, B and E', 'Data B reports private LTE signal and SINR. Data E reports public-priority voice success under full-game conditions. The packet leaves full-stadium private road signal and empty-stadium public call success unreported.', 'Incident log and signal survey'],
+  ['public', 'Public carrier LTE grid and hover values', 'FCC Broadband Data Collection via Esri Living Atlas · December 31, 2025', 'The selected carrier’s shaded cells show modeled in-vehicle or outdoor-only LTE. Hover values are modeled minimum outdoor-stationary RSRP for each cell. These records describe carrier-wide service and leave the serving tower, frequency, occupancy effect and game-day call performance unspecified.', '', [[bundledCarrierData.url, 'Esri dataset'], [bundledCarrierData.signalSpecUrl, 'FCC field definitions'], [publicCarrierSources.map, 'FCC coverage viewer']]],
+  ['range', 'Full-stadium range estimate', 'ASEEL packet v3.1 · Data B and E, plus a log-distance model', 'The private trailer overlay applies the measured 6 dB open-lot loss to a 600 m reference radius. The radius is multiplied by 10^(−6/(10n)), with an adjustable path-loss exponent n. The default n = 3 gives about 379 m. This is a lot sensitivity estimate. It supplies no measured road handover or public-carrier range.', 'Incident log and signal survey', [[propagationSource, 'NIST path-loss model']]],
+  ['map', 'Roads, crash junctions and distance', 'OpenStreetMap · Penn State Athletics · PennDOT · ASEEL Data A', 'Simplified public road geometry underlies the map. Data A names the crash junctions. Drawn routes and starting asset coordinates are illustrative. The 4 km circle measures straight-line distance from stadium center.', 'M4 · The 45-minute exit', geography.references.map(ref => [ref.url, ref.label])],
+  ['venue', 'Stadium Wi-Fi and public DAS', 'ASEEL Data D, printed p. 6 · Penn State announcement, September 17, 2026', 'The packet describes wired-backhaul venue Wi-Fi and the responder profile. Penn State documents an AT&T distributed antenna system at the venue. Its map marker represents the venue, with the system’s antenna locations and range unreported.', 'Staff and site assets', [[publicCarrierSources.das, 'Penn State announcement']]],
+  ['power', 'Lightning policy, power and Wi-Fi labor', 'ASEEL packet v3.1 · printed pp. 6–8 · Data D–F and prices', 'The power model uses configured kWh, charge, usable fraction and load. The baseline trailer has 3 kWh at about 1.5 kW. Added packs cost $4,000 for 5 kWh. Model-derived runtime and restoration times depend on scenario inputs.', 'Game 5 lightning and maintenance'],
+  ['storm', 'Surprise event and pitch', 'Organizer’s 3:00 PM surprise briefing · ASEEL Data D and F', 'The organizer supplied the 45-minute delay and 40,000 additional shelter arrivals. The drill adds an editable last-strike time, assumed shore-power restoration, and Wi-Fi enrollments. The response slide is a proposed operating plan.', 'Organizer surprise · Lightning delay'],
+  ['cost', 'Equipment and operating costs', 'ASEEL packet v3.1 · printed pp. 8–9 · price list and cost definition', 'Packet line items use the provided prices. Per-game costs allocate monthly service across three games by default and add game-day labor or other entered expenses. External and custom items retain their own price links.', 'Compare the design options', external.quotes.map(quote => [quote.url, quote.source])],
+  ['inputs', 'User-entered data and simulator outputs', 'Selected workspace · scenario inputs, trial results and imported layers', 'Asset positions, directions, optional public tower study points, imported polygons and user-entered radio results belong to the team’s workspace. Imported layers use the source URL provided on import. The planner estimates route overlap by sampling drawn paths at about 25 m intervals. Actual dispatch success requires field trials.', 'Scoring definitions'],
+];
+
+function showSources() {
+  byId('sources-view').innerHTML = `<div class="section-head"><div><h2>Sources &amp; map provenance</h2><p class="fine">Trace the packet measurements, public carrier data, assumptions, and calculations used in the planner.</p></div></div><div class="source-catalog">${sourceEntries.map(([id, title, reference, explanation, evidence, links = []]) => `<article id="source-${id}" tabindex="-1"><h3>${escape(title)}</h3><div class="ref">${escape(reference)}</div><p>${escape(explanation)}</p><div class="source-links">${evidence ? `<button type="button" data-source-evidence="${escape(evidenceId(evidence))}">Open packet notes</button>` : ''}${links.map(([url, label]) => sourceLink(url, label)).join('')}</div></article>`).join('')}</div>`;
+}
+
+function openSource(id) {
+  const card = byId(`source-${id}`);
+  if (!card) return;
+  setTab('sources');
+  card.focus();
+  card.scrollIntoView({ block: 'nearest' });
+}
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('[data-source-ref]');
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    openSource(link.dataset.sourceRef);
+  }
+  const evidenceLink = event.target.closest('[data-source-evidence]');
+  if (!evidenceLink) return;
+  setTab('data');
+  const query = byId('evidence-search');
+  if (query?.value) { query.value = ''; query.dispatchEvent(new Event('input', { bubbles: true })); }
+  const marked = byId('evidence-highlighted');
+  if (marked?.checked) { marked.checked = false; marked.dispatchEvent(new Event('change', { bubbles: true })); }
+  const section = byId('data-view').querySelector(`[data-evidence-section="${evidenceLink.dataset.sourceEvidence}"]`);
+  if (section) { section.open = true; section.querySelector('summary').focus(); section.scrollIntoView({ block: 'nearest' }); }
+});
+
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#source-')) openSource(location.hash.slice(8));
+});
+
 workspace = loadWorkspace();
 elapsed = current().minute ?? 0;
-byId('map-caption').innerHTML = `Illustrative radio geometry and routes. Confirm road restrictions and field-test performance. ${sourceLink(geography.source, '© OpenStreetMap contributors')} · See Packet data for sources.`;
+byId('map-caption').innerHTML = `<span class="map-source-keys">${sourceRef('private', 'Private LTE · ASEEL Data B/D/E')}${sourceRef('public', 'Public LTE shading · FCC / Esri Dec. 2025')}${sourceRef('range', 'Dashed range · Data B + NIST model')}${sourceRef('map', 'Basemap and routes · OpenStreetMap / Data A')}${sourceRef('venue', 'Venue Wi-Fi and DAS')}${sourceRef('inputs', 'Custom layers and study points')}</span>`;
+showSources();
+byId('stadium-source-links').innerHTML = `${sourceRef('survey', 'Stadium survey · Data B')} · ${sourceRef('venue', 'Venue networks · Data D and Penn State')}`;
+byId('radio-source-links').innerHTML = `${sourceRef('private', 'Radio specifications · Data E')} · ${sourceRef('range', 'Range model')} · ${sourceRef('cost', 'Equipment specifications and prices')}`;
+byId('road-source-links').insertAdjacentHTML('beforeend', ` ${sourceRef('survey', 'Packet measurements')} · ${sourceRef('public', 'FCC public LTE grid')}`);
 showEvidence();
 showCoverageContext();
 showRoadDistanceContext();
@@ -4000,6 +4064,7 @@ byId('carrier-context').addEventListener('submit', importCarrierLayer);
 byId('carrier-context').addEventListener('click', carrierContextAction);
 setTab('map');
 fit();
+if (location.hash.startsWith('#source-')) openSource(location.hash.slice(8));
 setCarrierAreas();
 save();
 new ResizeObserver(resize).observe(canvas.parentElement);
