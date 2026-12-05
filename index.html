@@ -778,7 +778,11 @@ body:has(#present-view:not([hidden])) #metrics { display: none; }
         <div id="occupancy-comparison" class="occupancy-comparison">
           <div class="occupancy-head"><div><h3>Public carrier vs. private LTE</h3><p>Compare packet evidence by stadium occupancy.</p></div><div class="occupancy-switch" role="group" aria-label="Stadium occupancy"><button type="button" data-occupancy="empty">Empty</button><button type="button" data-occupancy="full">Full</button></div></div>
           <div id="occupancy-readout" class="occupancy-readout" aria-live="polite"></div>
-          <label class="check occupancy-samples"><input id="map-show-carrier-samples" type="checkbox"> Show modeled public carrier samples</label>
+          <div class="carrier-toolbar"><label class="check occupancy-samples"><input id="map-show-carrier-areas" type="checkbox"> Show modeled public LTE areas</label><select id="public-area-carrier" aria-label="Public LTE carrier" disabled><option value="ATT">AT&amp;T</option><option value="TMobile">T-Mobile</option><option value="Verizon">Verizon</option></select></div>
+          <p id="public-area-status" class="fine" role="status" hidden></p>
+          <label class="check occupancy-samples"><input id="map-show-carrier-samples" type="checkbox"> Show six carrier spot checks</label>
+          <details><summary>Private LTE range estimate · <span id="range-estimate"></span></summary><p class="fine">Illustration for raised trailers in the lots. The survey measured −82 dBm empty and −88 dBm full. We apply that 6 dB difference uniformly to a 600 m nominal reference radius. Dashed contours leave the simulator’s baseline coverage totals as the reference. Full-stadium road range is unreported. <a href="https://nvlpubs.nist.gov/nistpubs/ir/2014/NIST.IR.7761r1.pdf#page=57" target="_blank" rel="noopener noreferrer">Path-loss model</a></p><label class="check occupancy-samples">Path-loss exponent <select id="range-exponent"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label></details>
+          <p id="range-key" class="fine">Purple dashed line on the map · estimated full-stadium private LTE lot range</p>
         </div>
         <div class="map-frame"><canvas id="map-canvas" tabindex="0" aria-label="Illustrative coverage map. Pinch with two fingers to zoom. In placement mode, press Enter here to place at map center."></canvas></div>
         <div class="map-legend"><span><i class="key owned"></i>Private LTE trailer</span><span><i class="key addition"></i>Addition</span><span><i class="key offline"></i>Offline</span><span><i class="key incident"></i>Crash sites</span><span><i class="line covered"></i>Inside private footprint</span><span><i class="line gap"></i>Outside private footprint</span><span id="map-carrier-layer" hidden><i class="key coverage-map-key"></i><strong></strong></span><span id="map-carrier-samples" hidden><i class="key coverage-sample-key"></i>Modeled public LTE samples</span><label class="check"><input id="show-rings" type="checkbox" checked> Private footprints</label></div>
@@ -1819,7 +1823,7 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
     ctx.strokeStyle = '#fcfdff';
     ctx.stroke();
   }
-  if (showCarrier) paintPublicCarrierLayer(ctx, project);
+  if (showCarrier) { paintCarrierAreas(ctx, project); paintPublicCarrierLayer(ctx, project); }
   if (showDistanceGuide) drawRoadDistanceGuide(ctx, project, scale);
   if (showRings) for (const a of s.assets) {
     const radius = activeRadius(a, s, minute);
@@ -1837,6 +1841,18 @@ function paintScene(ctx, view, s, coverage, power, options = {}) {
     ctx.lineWidth = a.id === selection ? 1.7 : 1;
     ctx.fill();
     ctx.stroke();
+    if (showCarrier && stadiumOccupancy === 'full' && ['baseline', 'trailer'].includes(a.kind) && !a.lowered && !stormMastRestricted(a, s, minute)) {
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#603898';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (a.sweep < 360) ctx.moveTo(x, y);
+      ctx.arc(x, y, radius * rangeFactor() * scale, bearing - half, bearing + half);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   const routes = coverage.routes.filter(r => r.enabled);
@@ -3382,6 +3398,65 @@ function carrierContextAction(event) {
   }
 }
 
+const areaCarriers = [['ATT', 'AT&T'], ['TMobile', 'T-Mobile'], ['Verizon', 'Verizon']];
+const areaItem = '84cb5f340ab94f428d537cfbdca20746';
+let areaGroups;
+let areaRequest;
+let rangeExponent = 3;
+const lotLossDb = 6;
+const rangeFactor = () => Math.pow(10, -lotLossDb / (10 * rangeExponent));
+
+async function loadCarrierAreas() {
+  const item = await fetch(`https://www.arcgis.com/sharing/rest/content/items/${areaItem}?f=json`, { signal: AbortSignal.timeout(12000) }).then(response => response.json());
+  if (!item.snippet?.includes('December 2025') || !/^https:\/\/services8\.arcgis\.com\//.test(item.url)) throw new Error('Coverage source changed');
+  const fields = areaCarriers.map(([key]) => `${key}_4GLTE_environment`);
+  const params = new URLSearchParams({ f: 'geojson', where: '1=1', geometry: '-77.915,40.767,-77.797,40.858', geometryType: 'esriGeometryEnvelope', spatialRel: 'esriSpatialRelIntersects', inSR: '4326', outSR: '4326', outFields: fields.join(','), returnGeometry: 'true' });
+  const data = await fetch(`${item.url}/2/query?${params}`, { signal: AbortSignal.timeout(12000) }).then(response => response.json());
+  if (!data.features?.length || data.exceededTransferLimit) throw new Error('Coverage query incomplete');
+  const categories = Object.fromEntries(areaCarriers.map(([key], i) => [key, { vehicle: [], outdoor: [], unlisted: [], field: fields[i] }]));
+  for (const feature of data.features) {
+    const geometry = parseCarrierGeometry(feature.geometry).polygons;
+    for (const group of Object.values(categories)) {
+      const environment = feature.properties[group.field];
+      group[environment === 1 ? 'vehicle' : environment === 0 ? 'outdoor' : 'unlisted'].push(...geometry);
+    }
+  }
+  return categories;
+}
+
+async function setCarrierAreas() {
+  const status = byId('public-area-status');
+  const enabled = byId('map-show-carrier-areas').checked;
+  byId('public-area-carrier').disabled = !enabled;
+  if (!enabled) { status.hidden = true; draw(); return; }
+  status.hidden = false;
+  status.textContent = 'Loading FCC-modeled cells…';
+  try {
+    areaRequest ??= loadCarrierAreas();
+    areaGroups = await areaRequest;
+    status.textContent = 'Dec. 2025 grid · teal in-vehicle · amber outdoor only · gray unlisted';
+    if (byId('map-show-carrier-areas').checked && tab === 'map') frameBounds(-4900, -4900, 4900, 4900);
+    draw();
+  } catch {
+    areaRequest = null;
+    status.textContent = 'Coverage source unavailable. Toggle off and on to retry.';
+  }
+}
+
+function paintCarrierAreas(ctx, project) {
+  if (!areaGroups || !byId('map-show-carrier-areas').checked) return;
+  const group = areaGroups[byId('public-area-carrier').value];
+  drawCarrierPolygons(ctx, project, group.unlisted, '#66758b');
+  drawCarrierPolygons(ctx, project, group.vehicle, '#078574');
+  drawCarrierPolygons(ctx, project, group.outdoor, '#a86c00');
+}
+
+function showRangeEstimate() {
+  const full = stadiumOccupancy === 'full';
+  byId('range-estimate').textContent = full ? `600 → ${Math.round(600 * rangeFactor())} m estimated lot radius (${Math.round((1 - rangeFactor()) * 100)}% smaller)` : '600 m nominal lot radius used as comparison reference';
+  byId('range-key').hidden = !full;
+}
+
 const stadiumSurveyZones = [
   { id: 'lots', name: 'Open-air lots', label: 'Open-air lots', empty: -82, full: -88, sinr: 14, context: 'Tailgating lots logged 164 incidents and 47 failed video uploads.' },
   { id: 'upper', name: 'Upper seating', label: 'Upper seating', empty: -95, full: -109, sinr: 4, context: 'At full occupancy, signal and SINR were each 1 dB above the packet’s approximate guidance.' },
@@ -3767,11 +3842,21 @@ showCoverageContext();
 showRoadDistanceContext();
 showCarrierContext();
 showOccupancyComparison();
+showRangeEstimate();
+byId('map-show-carrier-areas').addEventListener('change', setCarrierAreas);
+byId('public-area-carrier').addEventListener('change', draw);
+byId('range-exponent').addEventListener('change', event => {
+  rangeExponent = Number(event.target.value);
+  showRangeEstimate();
+  draw();
+});
 byId('occupancy-comparison').addEventListener('click', event => {
   const mode = event.target.closest('[data-occupancy]')?.dataset.occupancy;
   if (!mode) return;
   stadiumOccupancy = mode;
   showOccupancyComparison();
+  showRangeEstimate();
+  draw();
 });
 byId('map-show-carrier-samples').addEventListener('change', event => {
   carrierSamplesVisible = event.target.checked;
